@@ -8,15 +8,17 @@
   It lives in a shadow root, so none of its styles touch the page.
 */
 (function () {
+  const BASE = new URL("../", document.currentScript ? document.currentScript.src : location.href).pathname;
   if (window.__devNav) return;
   window.__devNav = true;
   if (document.body) build(); else addEventListener("DOMContentLoaded", build);
 
 function build() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
+  const here = BASE.replace(/\/+$/, "") || "/";
   const links = [
-    ["Home", "/"],
-    ["Play: game list", "/play"],
+    ["Home", BASE],
+    ["Play: game list", BASE + "play/"],
   ];
 
   const host = document.createElement("div");
@@ -44,7 +46,7 @@ function build() {
     <div class="wrap ${open ? "" : "closed"}">
       <div class="panel" role="navigation" aria-label="Dev navigation">
         <div class="label">Dev nav · pages</div>
-        ${links.map(([t, h]) => `<a href="${h}"${path === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
+        ${links.map(([t, h]) => `<a href="${h}"${path === h.replace(/\/+$/, "") ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
         ${document.querySelector("[data-open-sheet]") || window.giftCollect ? '<div class="label">On this page</div>' : ""}
         ${window.giftCollect ? '<button class="act" data-collect>Test: collect money</button>' : ""}
         ${document.querySelector("[data-open-sheet]") ? '<button class="act" data-sheet>Open the info sheet</button>' : ""}

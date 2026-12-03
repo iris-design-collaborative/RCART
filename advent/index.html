@@ -58,25 +58,26 @@
   .btn-navy{background:var(--navy);color:#fff}
   .btn-block{display:flex;width:100%}
 
-  /* Calendar: sample A (B2 "retro green") from the Play and Give samples, 12/2. Green board with snow dots, round display
+  /* Calendar: sample A (B2 "retro green") from the Play and Give samples, 12/2, recoloured to the brand: navy board with snow dots, red doors, round display
      numbers, sticker art on doors 5, 10, 17 and 21. Display face: Titan One (OFL), the closest free match to Retro Thick. */
   .adv{scroll-margin-top:80px}
   /* Title in the page's own type: serif small caps label (as on the hero and the "Behind door" card), Creato Display heading */
   .adv-eye{margin:0 2px;font-family:var(--serif);font-variant:small-caps;font-size:17px;letter-spacing:.06em;line-height:1.2;color:var(--red)}
   .adv-title{margin:4px 2px 0;font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
   .adv-title em{display:block;font-style:normal;color:var(--red)}
-  .cal{margin-top:14px;border-radius:20px;overflow:hidden;color:#fff;background:#0C432D;
+  .cal{margin-top:14px;border-radius:20px;overflow:hidden;color:#fff;background:var(--navy);
     background-image:radial-gradient(rgba(255,255,255,.55) .9px,transparent 1.4px),radial-gradient(rgba(255,255,255,.3) .7px,transparent 1.2px);
     background-size:23px 19px,13px 17px;background-position:0 0,7px 5px}
   .cal-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 12px 4px}
-  .cd{position:relative;overflow:hidden;aspect-ratio:1;border:0;padding:0;border-radius:14px;background:transparent center/cover no-repeat;
-    box-shadow:inset 0 0 0 2px rgba(247,238,220,.22);color:#F7EEDC}
+  .cd{position:relative;overflow:hidden;aspect-ratio:1;border:0;padding:0;border-radius:14px;background:var(--red) center/cover no-repeat;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);color:#F7EEDC}
   .cd-n{position:absolute;left:50%;top:50%;line-height:1;font-family:var(--display);font-size:38px;color:#F7EEDC;font-variant-numeric:tabular-nums;
     transform:translate(-50%,-50%) rotate(var(--r))}
-  .cd.art{box-shadow:none}
+  /* Sticker doors sit straight on the navy board, so the red stickers stay visible */
+  .cd.art{background-color:transparent;background-size:88%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
   .cd.art .cd-n{left:7px;top:6px;font-size:19px;transform:rotate(var(--r))}
   .cd.is-open{background:#F7EEDC;box-shadow:none}
-  .cd.is-open .cd-n{color:#0C432D;font-size:15px;left:9px;top:8px;transform:none;z-index:2}
+  .cd.is-open .cd-n{color:var(--navy);font-size:15px;left:9px;top:8px;transform:none;z-index:2}
   .cd-game{position:absolute;inset:5px;border-radius:10px;overflow:hidden;z-index:1}
   .cd-game img{display:block;width:100%;height:100%;object-fit:cover}
   .cd.is-missed{opacity:.5}
@@ -84,8 +85,8 @@
   .cd-ok{position:absolute;right:3px;bottom:3px;z-index:2;width:22px;height:22px;border-radius:50%;background:#1E7B4A;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #F7EEDC}
   .cd-ok svg{width:13px;height:13px}
   .cd.is-today:not(.is-open){z-index:3;background-color:#F2C94C;box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(242,201,76,.6)}
-  .cd.is-today:not(.is-open) .cd-n{color:#0C432D}
-  .cd-tag{position:absolute;top:6px;right:6px;background:#fff;color:#C62F2F;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:999px;z-index:3}
+  .cd.is-today:not(.is-open) .cd-n{color:var(--navy)}
+  .cd-tag{position:absolute;top:6px;right:6px;background:#fff;color:var(--red);font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:999px;z-index:3}
   .cd.is-picked{outline:3px solid #fff;outline-offset:2px}
   .cd:focus-visible{outline:3px solid #fff;outline-offset:2px}
   @media (prefers-reduced-motion:no-preference){
@@ -183,7 +184,7 @@
   const SKIP = /doomsday|wasteland/i;
   const GAMES = window.GAMES.filter(g => !SKIP.test(g.name));
   const gameFor = d => GAMES[(d - 1) % GAMES.length];
-  const ART = {5:["ornament","#0d452f"], 10:["bell","#0c452e"], 17:["gift","#0b422b"], 21:["candy","#0b422b"]};   // sticker doors (Magnific, 12/2)
+  const ART = {5:"ornament", 10:"bell", 17:"gift", 21:"candy"};   // sticker doors (Magnific, 12/2; backdrop keyed out to PNG)
   const TILT = [-7,4,-3,6,-5,3,-2,7];
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
@@ -218,7 +219,7 @@
     const art = ART[d] && !isPlayed ? ART[d] : null;
     const g = gameFor(d), showGame = isPlayed || missed;
     const cls = ["cd", art && "art", isPlayed && "is-open", isToday && "is-today", missed && "is-missed", future && "is-future", d === picked && !future && "is-picked"].filter(Boolean).join(" ");
-    const style = `--r:${TILT[d % 8]}deg;` + (art ? `background-image:url(../assets/advent/${art[0]}.jpg);background-color:${art[1]};` : "");
+    const style = `--r:${TILT[d % 8]}deg;` + (art ? `background-image:url(../assets/advent/${art}.png);` : "");
     const label = isPlayed ? `Door ${d}, open: ${g.name}` : future ? `Door ${d}, opens December ${d}` : missed ? `Door ${d}, missed: ${g.name}` : `Door ${d}, today`;
     return `<button type="button" class="${cls}" style="${style}" data-d="${d}" aria-label="${esc(label)}">`
       + (showGame ? `<span class="cd-game"><img src="../assets/games/${g.id}.webp" alt="" width="64" height="64" loading="lazy"></span>` : "")

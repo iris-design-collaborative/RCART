@@ -9,6 +9,7 @@
   @font-face{font-family:"Creato Display";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/CreatoDisplay-Regular.otf) format("opentype")}
   @font-face{font-family:"Creato Display";font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/CreatoDisplay-Medium.otf) format("opentype")}
   @font-face{font-family:"Creato Display";font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/CreatoDisplay-Bold.otf) format("opentype")}
+  @font-face{font-family:"Titan One";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/TitanOne-Regular.ttf) format("truetype")}
   @font-face{font-family:"Creato Display";font-style:normal;font-weight:800;font-display:swap;src:url(../assets/fonts/CreatoDisplay-ExtraBold.otf) format("opentype")}
   /* Colours and the serif come from salvationarmyusa.org: red #ef3e42 (hover #c5000e), navy #002056, page grey #efefef,
      ink #1c1b1f, grey text #575757. Their serif is AJensonPro (an Adobe font we can't ship), so the old-style serif
@@ -17,6 +18,7 @@
     --red:#ef3e42; --red-dark:#c5000e; --red-deep:#9e121c; --navy:#002056; --gold:#f2ab53;
     --ink:#1c1b1f; --ink-2:#575757; --page:#efefef; --card:#fff; --line:#e2e2e2; --paper:#fff;
     --give:#12825f; --give-bg:#e3f2ec;
+    --display:"Titan One","Arial Black",sans-serif;
     --serif:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;
     --shadow:0 1px 2px rgba(28,27,31,.06),0 4px 14px rgba(28,27,31,.06);
   }
@@ -56,43 +58,45 @@
   .btn-navy{background:var(--navy);color:#fff}
   .btn-block{display:flex;width:100%}
 
-  /* Calendar card */
-  .cal{padding:16px}
-  .cal-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
-  .cal-top h2{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1}
-  .cal-top p{margin:0;font-size:14px;font-weight:700;color:var(--ink-2);white-space:nowrap}
-  /* The board: navy with a thin inset rule, like an old printed card */
-  .board{background:var(--navy);border-radius:12px;padding:12px;box-shadow:inset 0 0 0 5px var(--navy),inset 0 0 0 6px rgba(255,255,255,.35)}
-  .doors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px}
-  .door{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:6px;background:var(--paper);perspective:500px}
-  /* What is behind the door: the game's icon on paper */
-  .inside{position:absolute;inset:0;display:grid;place-items:center;border-radius:6px;overflow:hidden}
-  .inside img{width:58%;height:auto;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 2px 6px rgba(0,32,86,.2)}
-  .inside .n{position:absolute;left:6px;top:3px;font-family:var(--serif);font-size:14px;line-height:1;color:var(--navy)}
-  /* The door leaf: hinged on the left, swings open */
-  .leaf{position:absolute;inset:0;border-radius:6px;background:var(--red);color:var(--paper);display:grid;place-items:center;
-    transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .7s;backface-visibility:hidden;
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
-  .door:nth-child(3n+2) .leaf{background:var(--red-dark)}
-  .door.last .leaf{background:var(--gold);color:var(--navy)}
-  .leaf .n{font-family:var(--serif);font-size:30px;line-height:1}
-  .leaf svg{position:absolute;right:5px;bottom:5px;width:18px;height:18px;opacity:.9}
-  .door.open .leaf{transform:rotateY(-105deg);opacity:0;pointer-events:none}
-  /* Today: gold ring and a "Today" tab */
-  .door.today:not(.open){box-shadow:0 0 0 3px var(--gold)}
-  .door.today:not(.open)::after{content:"Today";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:var(--gold);color:var(--navy);
-    font-size:11px;font-weight:800;line-height:1;padding:3px 7px;border-radius:99px;letter-spacing:.02em}
-  .door.picked{box-shadow:0 0 0 3px var(--gold)}
+  /* Calendar: sample A (B2 "retro green") from the Play and Give samples, 12/2. Green board with snow dots, round display
+     numbers, sticker art on doors 5, 10, 17 and 21. Display face: Titan One (OFL), the closest free match to Retro Thick. */
+  .adv{scroll-margin-top:80px}
+  .adv-eye{margin:0 2px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#C62F2F}
+  .adv-title{margin:4px 2px 0;font-family:var(--display);font-weight:400;font-size:27px;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;color:#1B4332;text-wrap:balance}
+  .adv-title em{display:block;font-style:normal;color:#C62F2F}
+  .cal{margin-top:14px;border-radius:20px;overflow:hidden;color:#fff;background:#0C432D;
+    background-image:radial-gradient(rgba(255,255,255,.55) .9px,transparent 1.4px),radial-gradient(rgba(255,255,255,.3) .7px,transparent 1.2px);
+    background-size:23px 19px,13px 17px;background-position:0 0,7px 5px}
+  .cal-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 12px 4px}
+  .cd{position:relative;overflow:hidden;aspect-ratio:1;border:0;padding:0;border-radius:14px;background:transparent center/cover no-repeat;
+    box-shadow:inset 0 0 0 2px rgba(247,238,220,.22);color:#F7EEDC}
+  .cd-n{position:absolute;left:50%;top:50%;line-height:1;font-family:var(--display);font-size:38px;color:#F7EEDC;font-variant-numeric:tabular-nums;
+    transform:translate(-50%,-50%) rotate(var(--r))}
+  .cd.art{box-shadow:none}
+  .cd.art .cd-n{left:7px;top:6px;font-size:19px;transform:rotate(var(--r))}
+  .cd.is-open{background:#F7EEDC;box-shadow:none}
+  .cd.is-open .cd-n{color:#0C432D;font-size:15px;left:9px;top:8px;transform:none;z-index:2}
+  .cd-game{position:absolute;inset:5px;border-radius:10px;overflow:hidden;z-index:1}
+  .cd-game img{display:block;width:100%;height:100%;object-fit:cover}
+  .cd.is-missed{opacity:.5}
+  .cd.is-missed .cd-game{filter:grayscale(1)}
+  .cd-ok{position:absolute;right:3px;bottom:3px;z-index:2;width:22px;height:22px;border-radius:50%;background:#1E7B4A;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #F7EEDC}
+  .cd-ok svg{width:13px;height:13px}
+  .cd.is-today:not(.is-open){z-index:3;background-color:#F2C94C;box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(242,201,76,.6)}
+  .cd.is-today:not(.is-open) .cd-n{color:#0C432D}
+  .cd-tag{position:absolute;top:6px;right:6px;background:#fff;color:#C62F2F;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:999px;z-index:3}
+  .cd.is-picked{outline:3px solid #fff;outline-offset:2px}
+  .cd:focus-visible{outline:3px solid #fff;outline-offset:2px}
   @media (prefers-reduced-motion:no-preference){
-    .door.today:not(.open){animation:nudge 3.2s ease-in-out infinite}
-    @keyframes nudge{0%,86%,100%{transform:none}90%{transform:rotate(-2deg)}94%{transform:rotate(2deg)}}
+    .cd.is-today:not(.is-open){transform-origin:left center;animation:nudge 3.4s ease-in-out 1.4s infinite,glow 1.6s ease-in-out infinite}
+    @keyframes nudge{0%,80%,100%{transform:none}85%{transform:perspective(300px) rotateY(-14deg)}90%{transform:none}}
+    @keyframes glow{50%{box-shadow:0 0 0 3px #fff,0 0 30px 10px rgba(242,201,76,.8)}}
+    .cd.is-open .cd-game{animation:popin .5s cubic-bezier(.3,1.6,.5,1) both}
+    @keyframes popin{from{transform:scale(.6);opacity:0}}
   }
-  @media (prefers-reduced-motion:reduce){ .leaf{transition:none} }
-  .cal-foot{display:flex;flex-direction:column;gap:6px;margin:14px 2px 0}
-  .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-  .bar span{display:block;height:100%;width:0;background:var(--red);border-radius:inherit;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-  .cal-foot p{margin:0;font-size:14px;color:var(--ink-2)}
-  .cal-foot b{color:var(--ink)}
+  .cal-foot{padding:4px 14px 16px}
+  .adv-stats{display:flex;gap:18px;margin-top:12px;font-size:15px;font-weight:600;color:#D5E6DB}
+  .adv-stats b{color:#fff;font-weight:800;font-size:18px}
 
   /* Behind the door: the game card, laid out like the side cards on salvationarmyusa.org */
   .behind{overflow:hidden;scroll-margin-top:80px}
@@ -130,21 +134,21 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">The Red Kettle Advent Calendar</p>
-      <h2 id="hero-title">Open your first door.</h2>
-      <p class="lede">Behind each door is a free game. Play it and it gives to The Salvation Army.</p>
+      <p class="eyebrow">The Salvation Army</p>
+      <h2 id="hero-title">Red Kettle Advent Calendar</h2>
+      <p class="lede">Play one free game a day to open that day's door. Every game you play gives to The Salvation Army.</p>
       <div class="actions">
-        <button class="btn btn-red" type="button" data-open-today>Open today's door</button>
+        <button class="btn btn-red" type="button" data-open-today>See today's door</button>
         <a class="btn btn-white" href="../play/">See all games</a>
       </div>
     </section>
 
-    <section class="card cal" aria-labelledby="cal-title">
-      <div class="cal-top"><h2 id="cal-title">December</h2><p class="today-label"></p></div>
-      <div class="board"><div class="doors" role="group" aria-label="24 doors"></div></div>
-      <div class="cal-foot">
-        <div class="bar" role="progressbar" aria-label="Doors opened" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><span></span></div>
-        <p><b class="open-count">0 of 24</b> doors open. Missed a day? Earlier doors stay open for you.</p>
+    <section class="adv" aria-labelledby="cal-title">
+      <p class="adv-eye">Your calendar</p>
+      <h2 class="adv-title" id="cal-title"></h2>
+      <div class="cal">
+        <div class="cal-doors" role="group" aria-label="24 doors"></div>
+        <div class="cal-foot"><div class="adv-stats"><span><b class="open-count">0</b> <span class="open-word">doors</span> open</span><span><b class="streak">0</b> <span class="streak-word">days</span> in a row</span></div></div>
       </div>
     </section>
 
@@ -170,40 +174,35 @@
 
 <script src="../assets/games-data.js"></script>
 <script>
-// Advent calendar. Doors open on their day in December (?day=N sets the day for demos). Opened doors are kept in localStorage.
-// Each door holds one game from the list. Survival and war games are left out of the calendar.
+// Advent calendar (sample A). Today's door opens when a game is played from it: tap the door, then Play.
+// Doors are December 1 to 24 (?day=N sets the day for demos). Played days are kept in localStorage.
+// Each door holds one game from the list; survival and war games are left out of the calendar.
 (function(){
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const SKIP = /doomsday|wasteland/i;
   const GAMES = window.GAMES.filter(g => !SKIP.test(g.name));
   const gameFor = d => GAMES[(d - 1) % GAMES.length];
+  const ART = {5:["ornament","#0d452f"], 10:["bell","#0c452e"], 17:["gift","#0b422b"], 21:["candy","#0b422b"]};   // sticker doors (Magnific, 12/2)
+  const TILT = [-7,4,-3,6,-5,3,-2,7];
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   const demo = parseInt(new URLSearchParams(location.search).get("day"), 10);
   const now = new Date();
   const today = demo >= 1 && demo <= 24 ? demo
     : now.getMonth() === 11 ? Math.min(now.getDate(), 24)
-    : now.getMonth() === 0 ? 24 : 0;          // January: everything stays open; before December: nothing yet
+    : now.getMonth() === 0 ? 24 : 0;          // January: the whole calendar shows; before December: nothing yet
 
-  const KEY = "gog-advent-opened";
-  let opened;
-  try { opened = new Set(JSON.parse(localStorage.getItem(KEY) || "[]").filter(d => d <= today)); } catch(e){ opened = new Set(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch(e){} };
-  let picked = opened.has(today) ? today : 0;
+  const KEY = "gog-advent-played";
+  let played;
+  try { played = new Set(JSON.parse(localStorage.getItem(KEY) || "[]").filter(d => d <= today)); } catch(e){ played = new Set(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...played])); } catch(e){} };
+  let picked = today;
 
-  // Small print-style marks on a few doors
-  const MARK = {
-    12: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1.5 1.5 0 0 1 1.5 1.6A6 6 0 0 1 18 10.5V15l2 2.5H4L6 15v-4.5a6 6 0 0 1 4.5-5.9A1.5 1.5 0 0 1 12 3z"/><circle cx="12" cy="19.5" r="2"/></svg>',
-    24: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>'
-  };
-
-  const doorsEl = document.querySelector(".doors");
-  doorsEl.innerHTML = Array.from({length:24}, (_, i) => {
-    const d = i + 1, g = gameFor(d);
-    return `<button type="button" class="door${d===24?" last":""}" data-d="${d}">
-      <span class="inside" aria-hidden="true"><span class="n">${d}</span><img src="../assets/games/${g.id}.webp" alt="" width="64" height="64" loading="lazy"></span>
-      <span class="leaf" aria-hidden="true"><span class="n">${d}</span>${MARK[d] || ""}</span>
-    </button>`;
-  }).join("");
+  function streak(){
+    let n = 0, d = played.has(today) ? today : today - 1;
+    while(d >= 1 && played.has(d)){ n++; d--; }
+    return n;
+  }
 
   const toast = document.querySelector(".toast");
   let toastT;
@@ -212,62 +211,68 @@
     clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
+  const doorsEl = document.querySelector(".cal-doors");
+  function door(d){
+    const isPlayed = played.has(d), isToday = d === today, future = d > today, missed = d < today && !isPlayed;
+    const art = ART[d] && !isPlayed ? ART[d] : null;
+    const g = gameFor(d), showGame = isPlayed || missed;
+    const cls = ["cd", art && "art", isPlayed && "is-open", isToday && "is-today", missed && "is-missed", future && "is-future", d === picked && !future && "is-picked"].filter(Boolean).join(" ");
+    const style = `--r:${TILT[d % 8]}deg;` + (art ? `background-image:url(../assets/advent/${art[0]}.jpg);background-color:${art[1]};` : "");
+    const label = isPlayed ? `Door ${d}, open: ${g.name}` : future ? `Door ${d}, opens December ${d}` : missed ? `Door ${d}, missed: ${g.name}` : `Door ${d}, today`;
+    return `<button type="button" class="${cls}" style="${style}" data-d="${d}" aria-label="${esc(label)}">`
+      + (showGame ? `<span class="cd-game"><img src="../assets/games/${g.id}.webp" alt="" width="64" height="64" loading="lazy"></span>` : "")
+      + (isPlayed ? `<span class="cd-ok">${CHECK}</span>` : "")
+      + `<span class="cd-n" aria-hidden="true">${d}</span>`
+      + (isToday && !isPlayed ? `<span class="cd-tag" aria-hidden="true">TODAY</span>` : "")
+      + `</button>`;
+  }
+
   function render(){
-    const n = opened.size;
-    document.querySelectorAll(".door").forEach(b => {
-      const d = +b.dataset.d, g = gameFor(d);
-      const isOpen = opened.has(d);
-      b.classList.toggle("open", isOpen);
-      b.classList.toggle("today", d === today);
-      b.classList.toggle("picked", d === picked && isOpen);
-      b.setAttribute("aria-label", isOpen ? `Door ${d}, open: ${g.name}` : d > today ? `Door ${d}, opens December ${d}` : `Door ${d}${d===today?", today":""}, open it`);
-    });
-    document.querySelector("#hero-title").textContent =
-      n === 0 ? (today ? "Open your first door." : "Doors open December 1.")
-      : n >= 24 ? "All 24 doors open."
-      : `Day ${n} done. ${24 - n} doors to go.`;
-    document.querySelector(".today-label").textContent = today ? `Today is door ${today}` : "";
-    document.querySelector(".open-count").textContent = `${n} of 24`;
-    const bar = document.querySelector(".bar");
-    bar.querySelector("span").style.width = (n / 24 * 100) + "%";
-    bar.setAttribute("aria-valuenow", n);
-    const openToday = document.querySelector("[data-open-today]");
-    openToday.hidden = !today || opened.has(today);
+    doorsEl.innerHTML = Array.from({length:24}, (_, i) => door(i + 1)).join("");
+    const left = 24 - today, todayOpen = played.has(today);
+    document.querySelector("#cal-title").innerHTML = !today ? `Doors open <em>December 1.</em>`
+      : todayOpen ? (today === 24 ? `All 24 done. <em>Merry Christmas!</em>` : `Day ${today} done. <em>${left} ${left === 1 ? "door" : "doors"} to go.</em>`)
+      : `Door ${today} is waiting. <em>Play a game to open it.</em>`;
+    const n = played.size, k = streak();
+    document.querySelector(".open-count").textContent = n;
+    document.querySelector(".open-word").textContent = n === 1 ? "door" : "doors";
+    document.querySelector(".streak").textContent = k;
+    document.querySelector(".streak-word").textContent = k === 1 ? "day" : "days";
+    document.querySelector(".hero [data-open-today]").hidden = !today || todayOpen;
     renderBehind();
   }
 
   function renderBehind(){
     const title = document.querySelector(".behind-title"), body = document.querySelector(".behind-body");
-    if(!picked){
-      title.textContent = today ? `Behind door ${today}` : "Behind door 1";
-      body.innerHTML = today
-        ? `<p class="closed-msg">Today's game is waiting behind door ${today}.</p><button class="btn btn-red btn-block" type="button" data-open-today>Open door ${today}</button>`
-        : `<p class="closed-msg">The first door opens on December 1.</p><a class="btn btn-navy btn-block" href="../play/">See all games</a>`;
-      body.querySelector("[data-open-today]")?.addEventListener("click", () => openDoor(today));
+    if(!today){
+      title.textContent = "Behind door 1";
+      body.innerHTML = `<p class="closed-msg">The first door opens on December 1.</p><a class="btn btn-navy btn-block" href="../play/">See all games</a>`;
       return;
     }
-    const g = gameFor(picked);
-    title.textContent = picked === today ? `Behind door ${picked} · today` : `Behind door ${picked}`;
+    const d = picked, g = gameFor(d), isPlayed = played.has(d);
+    title.textContent = d === today ? `Behind door ${d} · today` : `Behind door ${d}`;
     body.innerHTML = `<div class="g-top"><img src="../assets/games/${g.id}.webp" alt="" width="72" height="72">
         <div><h3>${esc(g.name)}</h3><p class="meta">${esc(g.genre)} · Free</p></div></div>
       <p class="g-desc">${esc(g.desc)}</p>
       <div class="g-up">Gives up to<span>${esc(g.total)}</span></div>
-      <a class="btn btn-red btn-block" href="../play/#g-${g.id}">Play</a>`;
+      <a class="btn btn-red btn-block" href="../play/#g-${g.id}" data-play="${d}">${isPlayed ? "Play again" : d === today ? "Play to open door " + d : "Play"}</a>`;
   }
 
-  function openDoor(d){
-    if(!d) return;
+  // Playing a game opens its door: mark it before following the link to the game.
+  document.querySelector(".behind-body").addEventListener("click", e => {
+    const a = e.target.closest("[data-play]"); if(!a) return;
+    played.add(+a.dataset.play); save();
+  });
+
+  function pick(d){
     if(d > today){ say(`Door ${d} opens on December ${d}.`); return; }
-    const first = !opened.has(d);
-    opened.add(d); picked = d; save(); render();
-    const card = document.querySelector(".behind");
+    picked = d; render();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Let the door swing first, then bring the game into view
-    setTimeout(() => card.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest"}), first && !reduce ? 650 : 0);
+    document.querySelector(".behind").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest"});
   }
 
-  doorsEl.addEventListener("click", e => { const b = e.target.closest(".door"); if(b) openDoor(+b.dataset.d); });
-  document.querySelector(".hero [data-open-today]").addEventListener("click", () => openDoor(today));
+  doorsEl.addEventListener("click", e => { const b = e.target.closest(".cd"); if(b) pick(+b.dataset.d); });
+  document.querySelector(".hero [data-open-today]").addEventListener("click", () => pick(today));
   render();
 })();
 </script>

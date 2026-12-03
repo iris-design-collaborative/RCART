@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick a game · Gift of Games</title>
+<style>
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Regular.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Medium.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Bold.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/CreatoDisplay-ExtraBold.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:900;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Black.otf) format("opentype")}
+  :root{
+    --red:#eb2533; --red-dark:#c81e2b; --pink-soft:#fdecee;
+    --ink:#373a3b; --ink-2:#5e6263; --paper:#faf7f2; --line:#ece6dc;
+    --give:#1e7b4a; --give-bg:#e6f3ec; --card:#fff;
+    --shadow:0 1px 2px rgba(31,31,31,.06),0 4px 14px rgba(31,31,31,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Creato Display",system-ui,sans-serif;font-size:17px;line-height:1.5;background:#eeedf0;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  /* Snow background: pinned to the screen so the cards scroll over it. A fixed layer (not background-attachment:fixed,
+     which iPhones ignore). It covers the phone screen, and on wider screens sits behind the 480px column. */
+  body::before{content:"";position:fixed;z-index:-1;top:0;bottom:0;left:50%;width:min(100%,480px);transform:translateX(-50%);
+    background:#eeedf0 url(/assets/play-bg.webp) top center/cover no-repeat;pointer-events:none}
+  /* Falling snow (same as the landing page banner), pinned over the snow photo and behind the cards. Flakes added by a script at the bottom. */
+  .snow{position:fixed;z-index:-1;top:0;bottom:0;left:50%;width:min(100%,480px);transform:translateX(-50%);overflow:hidden;pointer-events:none}
+  .snow i{position:absolute;top:-24px;border-radius:50%;background:#fff;animation:snow-fall linear infinite}
+  @keyframes snow-fall{
+    0%{transform:translate(0,0)}
+    50%{transform:translate(var(--sway),calc(var(--h) / 2))}
+    100%{transform:translate(0,var(--h))}
+  }
+  @media (prefers-reduced-motion:reduce){ .snow{display:none} }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .shell{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+  /* Header */
+  header{display:flex;align-items:center;gap:12px;min-height:64px;padding:max(.5rem,env(safe-area-inset-top)) 16px 8px;background:var(--card);position:sticky;top:0;z-index:5}
+  header img{height:40px;width:auto;flex:none}
+  .title{flex:1;min-width:0}
+  .title h1{margin:0;font-size:20px;font-weight:500;line-height:1.2}
+  .title p{margin:0;font-size:13px;font-weight:700;color:var(--red);line-height:1.4}
+  .login{margin-right:-12px;min-height:48px;display:flex;align-items:center;padding:0 4px;font-size:15px;font-weight:700;color:var(--red)}
+  .info{margin-right:-12px;width:48px;height:48px;border-radius:50%;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center}
+  .info:active{background:var(--pink-soft)}
+
+  main{flex:1;display:flex;flex-direction:column;gap:24px;padding:16px}
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+
+  /* Total */
+  .given{display:flex;flex-direction:column;gap:4px}
+  .given .label{margin:0;font-size:15px;font-weight:600;color:var(--ink-2)}
+  .given .total{font-size:44px;line-height:1;font-weight:800;color:var(--give);font-variant-numeric:tabular-nums}
+  .given p.note{margin:0;padding-top:6px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+  .given-top{display:flex;align-items:center;gap:10px}
+  .given-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+
+  /* Progress bar under the total */
+  .bar{height:10px;border-radius:999px;background:var(--give-bg);overflow:hidden;margin-top:8px}
+  .bar span{display:block;height:100%;width:0;border-radius:inherit;background:var(--give);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .bar-label{margin:0;font-size:13px;color:var(--ink-2)}
+  .bar-label b{color:var(--give);font-weight:700}
+
+  /* Bucket: coins drop into the lid's slot when money is collected (see collect() in the script).
+     --bw sets the bucket width. The image is cropped to the bucket (856×1000); the slot is 38.8% down, centred at 49.8% across,
+     so it sits at --bw × 1000/856 × .388 = --bw × .4533 below the top of the image. --pad is the room above the handle. */
+  .bucket{--bw:clamp(130px,40vw,170px);--pad:6px;--slot:calc(var(--pad) + var(--bw) * .4533);
+    position:relative;width:var(--bw);flex:none;padding-top:var(--pad)}
+  .bucket img{display:block;width:100%;height:auto;mix-blend-mode:multiply;transform-origin:50% 100%}
+  /* Coins are clipped at the slot line, so they disappear into the slot as they pass it */
+  .drop{position:absolute;left:0;right:0;top:0;height:var(--slot);clip-path:inset(-200px -80px 0 -80px);pointer-events:none}
+  /* Gold coin image (transparent PNG), centred on the slot */
+  /* Size and position are set per coin in dropCoin() */
+  .coin{position:absolute;top:0;
+    background:url(/assets/coin.png) center/contain no-repeat;opacity:0}
+
+  /* "+$0.33" that rises out of the slot after the last coin goes in */
+  .plus{position:absolute;z-index:3;left:50%;top:var(--slot);font-size:15px;font-weight:800;color:var(--give);background:var(--give-bg);
+    border-radius:999px;padding:2px 9px;white-space:nowrap;opacity:0;transform:translate(-50%,0);pointer-events:none}
+
+  /* Games */
+  .games{display:flex;flex-direction:column;gap:12px}
+  /* White with a soft dark shadow so it reads over both the red and the pale pink parts of the snow background */
+  .games h2{margin:0;font-size:24px;font-weight:500;line-height:1.2;color:#fff;text-shadow:0 1px 2px rgba(40,0,0,.55),0 2px 10px rgba(90,0,0,.45),0 0 22px rgba(90,0,0,.3)}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{min-height:48px;flex:none;border:0;border-radius:999px;padding:0 16px;font-size:15px;font-weight:700;white-space:nowrap;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .chip[aria-pressed=true]{background:#002056;color:var(--card);box-shadow:inset 0 0 0 1px #002056}
+  .list{display:flex;flex-direction:column;gap:12px}
+  .game{display:flex;flex-direction:column;gap:12px}
+  .game .top{display:flex;gap:16px}
+  .game img{width:64px;height:64px;border-radius:14px;background:var(--line);object-fit:cover;flex:none}
+  .game .txt{display:flex;flex-direction:column;min-width:0}
+  .game h3{margin:0;font-size:18px;font-weight:500;line-height:1.25}
+  .game .meta{margin:0;font-size:15px;font-weight:600;color:var(--ink-2)}
+  .game .desc{margin:0;padding-top:2px;font-size:15px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .game ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .game li span{display:inline-block;border-radius:999px;background:var(--paper);padding:4px 12px;font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.4}
+  .game .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+  .game .up{margin:0;display:flex;flex-direction:column;font-size:15px;font-weight:600;color:var(--ink-2);line-height:1.3}
+  .game .up span{font-size:28px;font-weight:800;color:var(--give);font-variant-numeric:tabular-nums;line-height:1.15}
+  .play{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;background:var(--red);color:var(--card);padding:0 24px;font-weight:800}
+
+  /* Footer */
+  footer{text-align:center;padding:32px 16px 40px;font-size:13px}
+  footer .made{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;margin-bottom:18px}
+  footer nav{display:flex;gap:18px;justify-content:center;margin-bottom:26px}
+  footer nav a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+  footer .direct{color:var(--red);font-weight:700;font-size:15px}
+
+  /* Info sheet */
+  .scrim{position:fixed;inset:0;background:rgba(31,31,31,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:11;text-align:center}
+  .open .scrim{opacity:1;pointer-events:auto}
+  .open .sheet{transform:none}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 18px}
+  .sheet h2{margin:12px 0 22px;font-size:26px;font-weight:500;line-height:1.2}
+  .sheet ol{list-style:none;margin:0 0 20px;padding:0;text-align:left;display:flex;flex-direction:column;gap:18px}
+  .sheet li{display:flex;gap:18px}
+  .sheet .n{width:36px;height:36px;border-radius:50%;background:var(--pink-soft);color:var(--red);font-weight:800;display:grid;place-items:center;flex:none;font-size:15px}
+  .sheet li b{display:block;font-size:18px}
+  .sheet li p{margin:2px 0 0;color:var(--ink-2)}
+  .sheet .free{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--give);font-weight:700;font-size:15px;margin-bottom:18px}
+  .sheet .go{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:17px;margin-bottom:16px}
+  .sheet .how{color:var(--ink-2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="shell">
+  <header>
+    <img src="../assets/shield.svg" alt="The Salvation Army" width="34" height="40">
+    <div class="title"><h1>Gift of Games</h1><p>Pick a game. Play. Give.</p></div>
+    <a class="login" href="https://giftofgames.org/giving">Log in</a>
+    <button class="info" type="button" aria-label="How Gift of Games works" data-open-sheet>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- data-given and data-goal (dollars) drive the total, the bar and its label. The $5 goal is a placeholder. -->
+    <div class="card given" data-given="0" data-goal="5">
+      <div class="given-top">
+        <div class="given-text">
+          <p class="label">You've given</p>
+          <span class="total">$0.00</span>
+          <div class="bar" role="progressbar" aria-label="Progress to your giving goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <p class="bar-label"><b class="bar-given">$0.00</b> of <span class="bar-goal">$5.00</span> goal</p>
+          <p class="note">Pick a game below to start giving. The more you play, the more you give.</p>
+        </div>
+        <div class="bucket" aria-hidden="true">
+          <img src="/assets/bucket.jpg" alt="" width="856" height="1000">
+          <div class="drop"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="games">
+      <h2>Pick a Game</h2>
+      <div class="chips" role="group" aria-label="Filter games"></div>
+      <div class="list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="made"><img src="../assets/shield.svg" alt="The Salvation Army" width="20" height="24">Made with The Salvation Army</div>
+    <nav><a href="/#how">How it works</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+    <a class="direct" href="#">Give directly to The Salvation Army ›</a>
+  </footer>
+</div>
+
+<div class="sheet-root">
+  <div class="scrim" data-close-sheet></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="grab"></div>
+    <img src="../assets/shield.svg" alt="" width="44" height="52">
+    <h2 id="sheet-title">The More You Play,<br>the More You Give</h2>
+    <ol>
+      <li><span class="n">1</span><div><b>Pick a Game</b><p>Free games for your phone, from puzzles to strategy.</p></div></li>
+      <li><span class="n">2</span><div><b>Install and Play</b><p>The install and the milestones you reach give the amounts shown to The Salvation Army.</p></div></li>
+      <li><span class="n">3</span><div><b>Watch Your Giving Grow</b><p>Come back any time to see your total.</p></div></li>
+    </ol>
+    <div class="free"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Always free for you. No sign-up needed.</div>
+    <button class="go" type="button" data-close-sheet>Show me the games</button>
+    <a class="how" href="/#how">Questions? See how it works</a>
+  </div>
+</div>
+
+<script src="/assets/games-data.js"></script>
+<script>
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GAMES = window.GAMES;
+const list = document.querySelector(".list");
+const chips = document.querySelector(".chips");
+const genres = ["All", ...[...new Set(GAMES.map(g => g.genre))].sort()];
+let current = "All";
+
+function renderChips(){
+  chips.innerHTML = genres.map(g => `<button type="button" class="chip" aria-pressed="${g===current}">${g}</button>`).join("");
+}
+function renderList(){
+  list.innerHTML = GAMES.filter(g => current==="All" || g.genre===current).map(g => `
+    <div class="card game">
+      <div class="top">
+        <img src="../assets/games/${g.id}.webp" alt="" width="64" height="64" loading="lazy">
+        <div class="txt"><h3>${esc(g.name)}</h3><p class="meta">${g.genre} · Free</p><p class="desc">${esc(g.desc)}</p></div>
+      </div>
+      <ul aria-label="Some of its milestones">${g.card.map(m => `<li><span>${esc(m)}</span></li>`).join("")}</ul>
+      <div class="foot"><p class="up">Gives up to<span>${g.total}</span></p><span class="play">Play</span></div>
+    </div>`).join("");
+}
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if(!b) return;
+  current = b.textContent; renderChips(); renderList();
+});
+renderChips(); renderList();
+
+// Total card: shows data-given / data-goal, and window.giftCollect(amount) animates a new gift coming in:
+// coins drop into the bucket's slot, the bucket bounces, the total counts up and the bar fills.
+(function(){
+  const card = document.querySelector(".given");
+  const goal = parseFloat(card.dataset.goal) || 1;
+  let given = parseFloat(card.dataset.given) || 0;
+  const money = n => "$" + n.toFixed(2);
+  const totalEl = card.querySelector(".total");
+  const bar = card.querySelector(".bar"), fill = bar.querySelector("span");
+  const drop = card.querySelector(".drop"), img = card.querySelector(".bucket img");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // "+$x" badge that rises out of the bucket's slot
+  card.querySelector(".bucket").insertAdjacentHTML("beforeend", '<span class="plus"></span>');
+  const plus = card.querySelector(".plus");
+  const floatPlus = () => plus.animate([
+    { transform: "translate(-50%,-4px)", opacity: 0 },
+    { transform: "translate(-50%,-34px)", opacity: 1, offset: .3 },
+    { transform: "translate(-50%,-44px)", opacity: 1, offset: .75 },
+    { transform: "translate(-50%,-56px)", opacity: 0 }
+  ], { duration: 1500, easing: "ease-out" });
+
+  function show(value){
+    const pct = Math.max(0, Math.min(100, value / goal * 100));
+    totalEl.textContent = money(value);
+    card.querySelector(".bar-given").textContent = money(value);
+    fill.style.width = pct + "%";
+    bar.setAttribute("aria-valuenow", Math.round(pct));
+  }
+  card.querySelector(".bar-goal").textContent = money(goal);
+  totalEl.textContent = money(given);
+  requestAnimationFrame(() => show(given));
+
+  const FALL = 600;      // ms for one coin to fall into the slot
+  const GAP = 320;       // ms between coins (about two coins in the air at once, so they don't stack up)
+  let busy = false;
+
+  function dropCoin(delay){
+    const coin = document.createElement("i");
+    coin.className = "coin";
+    drop.append(coin);
+    const slot = drop.clientHeight;   // the clip line sits exactly on the slot
+    // Every coin is the same size; each gets its own starting angle and flip, so no two look the same
+    const size = 38;
+    coin.style.width = size + "px";
+    coin.style.height = size * 1.023 + "px";                    // the coin image is 117×120
+    coin.style.left = (drop.clientWidth * .4982 - size / 2) + "px";   // centred on the slot
+    const angle = Math.random() * 360;
+    const flipX = Math.random() < .5 ? -1 : 1, flipY = Math.random() < .4 ? -1 : 1;
+    const tilt = (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12);   // turns a little as it falls
+    // Small sideways offset, kept inside the slot's width (the slot is about 26% of the bucket's width)
+    const dx = (Math.random() - .5) * Math.max(0, drop.clientWidth * .26 - size * .6);
+    const at = (y, a) => `translate(${dx}px,${y}px) rotate(${a}deg) scale(${flipX},${flipY})`;
+    coin.animate([
+      { transform: at(-size * .9, angle - tilt), opacity: 0 },
+      { opacity: 1, offset: .15 },
+      { transform: at(slot, angle + tilt), opacity: 1 }
+    ], { duration: FALL, delay, easing: "cubic-bezier(.4,0,.8,.55)", fill: "both" })
+      .finished.then(() => coin.remove());
+    // Bounce as the coin goes through the slot
+    img.animate([
+      { transform: "none" },
+      { transform: "translateY(2px) scale(1.03,.97)", offset: .3 },
+      { transform: "translateY(-1px) scale(.99,1.01)", offset: .65 },
+      { transform: "none" }
+    ], { duration: 360, delay: delay + FALL * .85, easing: "ease-out" });
+  }
+
+  function countUp(from, to, duration){
+    const start = performance.now();
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    return new Promise(done => {
+      (function tick(now){
+        const t = Math.min(1, (now - start) / duration);
+        show(from + (to - from) * ease(t));
+        t < 1 ? requestAnimationFrame(tick) : done();
+      })(start);
+    });
+  }
+
+  window.giftCollect = async function(amount){
+    if(busy || !(amount > 0)) return;
+    busy = true;
+    const from = given, to = Math.round((given + amount) * 100) / 100;
+    given = to; card.dataset.given = to;
+    plus.textContent = "+" + money(amount);
+    if(reduceMotion){ show(to); busy = false; return; }
+    // More money, more coins (2 to 4)
+    const coins = Math.max(2, Math.min(4, Math.round(amount / .15) + 1));
+    for(let i = 0; i < coins; i++) dropCoin(i * GAP);
+    const firstIn = FALL * .85, lastIn = (coins - 1) * GAP + FALL * .85;
+    setTimeout(floatPlus, lastIn + 60);
+    await new Promise(r => setTimeout(r, firstIn));
+    await countUp(from, to, lastIn - firstIn + 400);
+    busy = false;
+  };
+})();
+
+// Info sheet
+const root = document.querySelector(".sheet-root");
+document.querySelectorAll("[data-open-sheet]").forEach(b => b.addEventListener("click", () => root.classList.add("open")));
+document.querySelectorAll("[data-close-sheet]").forEach(b => b.addEventListener("click", () => root.classList.remove("open")));
+addEventListener("keydown", e => { if(e.key === "Escape") root.classList.remove("open"); });
+</script>
+<script>
+// Falling snow behind the game list: same flakes as the landing page banner (mostly small, about 1 in 5 bigger, fainter bokeh)
+(function(){
+  const snow = document.querySelector("body > .snow");
+  if(!snow || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const COUNT = 46;
+  for(let i = 0; i < COUNT; i++){
+    const f = document.createElement("i");
+    const bokeh = Math.random() < .2;
+    const size = bokeh ? 10 + Math.random() * 14 : 2 + Math.random() * 5;   // 10–24px or 2–7px
+    const dur = 9 + Math.random() * 10;                                       // 9–19s to fall the full screen
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.width = f.style.height = size + "px";
+    f.style.opacity = (bokeh ? .18 + Math.random() * .3 : .5 + Math.random() * .45).toFixed(2);
+    f.style.setProperty("--sway", ((Math.random() - .5) * 40).toFixed(1) + "px");
+    f.style.animationDuration = dur + "s";
+    f.style.animationDelay = (-Math.random() * dur) + "s";   // start mid-fall so the screen is never empty
+    snow.append(f);
+  }
+  const setHeight = () => snow.style.setProperty("--h", (innerHeight + 48) + "px");
+  setHeight();
+  addEventListener("resize", setHeight);
+})();
+</script>
+<script src="/assets/dev-nav.js"></script> <!-- DEV NAV: delete this line to remove the dev navigation -->
+</body>
+</html>

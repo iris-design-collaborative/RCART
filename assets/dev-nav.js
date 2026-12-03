@@ -22,6 +22,7 @@ function build() {
     ["Home", BASE],
     ["Home: How it works", BASE + "#how"],
     ["Play: game list", BASE + "play/"],
+    ["Advent calendar", BASE + "advent/"],
   ];
 
   const host = document.createElement("div");
@@ -96,6 +97,7 @@ function build() {
   const links = [
     ["Home", BASE],
     ["Play: game list", BASE + "play/"],
+    ["Advent calendar", BASE + "advent/"],
   ];
 
   const host = document.createElement("div");

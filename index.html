@@ -50,8 +50,8 @@
   .brand{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:700;font-size:17px}
   .brand .badge{width:50px;height:50px;border-radius:12px;background:#fff;display:grid;place-items:center}
   .nav a.login{font-weight:700;font-size:16px;text-decoration:none}
-  .hero-grid{display:grid;grid-template-columns:1fr 300px;gap:40px;padding:24px 0 0;align-items:end}
-  /* Sized to the text column (page minus inset, padding, card and gap) so it stays on three lines in Creato Display (mixed case) */
+  .hero-grid{display:flow-root;padding:24px 0 0}  /* flow-root keeps the QR card's bottom margin inside the hero */
+  /* Sized to the page (minus inset and padding) so it stays on three lines in Creato Display (mixed case) */
   .hero h1{font-size:clamp(30px,calc((100vw - 420px) * .115 + 2px),62px);margin-bottom:22px}
   .hero h1 .soft{color:var(--red)}
   .hero p.lede{font-size:19px;max-width:430px;margin:0 0 28px;color:#fff}
@@ -62,30 +62,14 @@
   .hero .btn{background:var(--red);color:#fff}
   .hero .btn:hover{background:var(--red-dark,#c81e2b)}
   .free{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
-  .qr{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:14px;padding:10px 20px 10px 10px;max-width:335px;margin-bottom:50px}
-  .qr img{width:74px;height:74px;flex:none}
-  .qr b{display:block;font-size:16px;line-height:1.25;margin-bottom:2px}
-  .qr span{display:block;font-size:14.5px;line-height:1.3;color:var(--muted)}
+  .qr{display:flex;align-items:center;gap:20px;background:#fff;color:var(--ink);border-radius:16px;padding:12px 24px 12px 12px;max-width:440px;margin-bottom:50px}
+  .qr img{width:128px;height:128px;flex:none}
+  .qr b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+  .qr span{display:block;font-size:15px;line-height:1.35;color:var(--muted)}
 
-  .game-card{background:#fff;color:var(--ink);border-radius:14px;padding:16px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-bottom:-170px;position:relative;z-index:2}
-  .game-card .eyebrow{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:10px}
-  .game-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-  .game-icon{width:50px;height:50px;border-radius:10px;flex:none;object-fit:cover}
-  .game-head > div{min-width:0}
-  .game-head b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .game-head span{font-size:14px;color:var(--muted)}
-  .ms{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
-  .ms em{font-style:normal;font-weight:700;color:var(--green)}
-  .total{display:flex;justify-content:space-between;align-items:center;background:var(--green-bg);color:var(--green);border-radius:10px;padding:8px 12px;margin-top:6px}
-  .total span{font-size:15px;font-weight:600}
-  .total strong{font-size:21px}
-  /* Green amounts slide up into place once, row by row, when the card comes into view (script below) */
-  .slide-up{display:inline-block;overflow:hidden;vertical-align:bottom;line-height:1.2}
-  .slide-up > span{display:inline-block}
 
   /* Sections */
   section{padding:70px 0 0}
-  section.first{padding-top:210px} /* room for the game card hanging below the hero (it sits low so it clears the kettle) */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:#fff;border-radius:12px;padding:26px 24px}
   /* Each step is centred and stacked: graphic, number, title, text */
   .step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
@@ -197,7 +181,6 @@
   footer .direct{color:var(--red-strong);font-weight:700;text-decoration:none}
 
   @media (max-width:760px){
-    .hero-grid{grid-template-columns:1fr}
     /* Phone: text spans the full width, so darken top to bottom. The photo is shifted to the people and tree so the red bow and kettle aren't behind the red headline */
     .hero{background:
       linear-gradient(180deg,rgba(24,14,10,.55) 0%,rgba(24,14,10,.72) 45%,rgba(24,14,10,.82) 100%),
@@ -206,11 +189,10 @@
     .hero{margin:10px 10px 0;border-radius:22px}
     .closing{margin:60px 10px 0;border-radius:22px;padding:64px 20px}
     .hero h1{font-size:clamp(30px,calc((100vw - 68px) * .115 + 2px),62px)}
-    /* Phone: QR card and game card span the container, with a small gap between them */
-    .hero-grid{row-gap:12px}
-    .qr{max-width:none;margin-bottom:0}
-    .game-card{margin-bottom:-80px;max-width:none}
-    section.first{padding-top:120px}
+    /* Phone: the QR card spans the container and keeps the small code */
+    .qr{max-width:none;margin-bottom:28px;gap:16px;padding:10px 20px 10px 10px}
+    .qr img{width:74px;height:74px}
+    .qr b{font-size:16px}
     .steps{grid-template-columns:1fr}
     .money{grid-template-columns:1fr;gap:20px;padding:24px 20px}
     .faq-grid{grid-template-columns:1fr}
@@ -235,21 +217,10 @@
           <span class="free"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Always free for you. No sign-up needed</span>
         </div>
         <div class="qr">
-          <img src="assets/qr.svg" alt="QR code that opens the games on your phone" width="74" height="74">
+          <img src="assets/qr.svg" alt="QR code that opens the games on your phone" width="128" height="128">
           <div><b>Scan to Play on Your Phone</b><span>Games install on the phone you play them on</span></div>
         </div>
       </div>
-      <aside class="game-card">
-        <div class="eyebrow">A game you can play today</div>
-        <div class="game-head">
-          <img class="game-icon" src="assets/game-doomsday.jpg" alt="" width="50" height="50">
-          <div><b>Doomsday: Last Survivors</b><span>Strategy · Free · 7 milestones</span></div>
-        </div>
-        <div class="ms"><span>Reach Castle Level 2</span><em>+$0.33</em></div>
-        <div class="ms"><span>Reach Castle Level 9</span><em>+$0.38</em></div>
-        <div class="ms"><span>Reach Castle Level 25</span><em>+$0.86</em></div>
-        <div class="total"><span>Gives up to</span><strong>$3.50</strong></div>
-      </aside>
     </div>
   </div>
 </header>
@@ -258,8 +229,8 @@
   <section class="first" id="how">
     <h2>How It Works</h2>
     <div class="steps">
-      <div class="step"><div class="shuffle" aria-hidden="true"><img src="assets/games/7f7a10bf-4880-4359-b5a8-a5c2bd3c771c.webp" alt="" width="104" height="104"><img src="assets/games/8fb74f99-a4c7-4415-8a84-95afcf3639d2.webp" alt="" width="104" height="104"><img src="assets/games/e782eaec-8488-4b1e-a709-938fcb4c8fa6.webp" alt="" width="104" height="104"><img src="assets/games/055b96b4-2d9d-4674-9ed6-c57ca4407b50.webp" alt="" width="104" height="104"><img src="assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="104" height="104"></div><span class="num">1</span><div><b>Pick a Game</b><p>Free games for your phone, from puzzles to strategy.</p></div></div>
-      <div class="step"><div class="install" aria-hidden="true"><div class="device"><div class="ui"><div class="ring"><svg viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="20.5"/><circle class="fill" cx="23" cy="23" r="20.5"/></svg><img src="assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="34" height="34"></div><div class="state"><span class="s1">Installing…</span><span class="s2">Playing</span></div><div class="chips-m"><span class="chip-m">Level 2 <em>+$0.08</em></span><span class="chip-m">Level 9 <em>+$0.20</em></span><span class="chip-m">Level 25 <em>+$0.72</em></span></div></div></div></div><span class="num">2</span><div><b>Install and Play</b><p>The install and the milestones you reach give the amounts shown to The Salvation Army.</p></div></div>
+      <div class="step"><div class="shuffle" aria-hidden="true"><img src="assets/games/1e5a56e5-2d78-4866-a711-8874e5f015ac.webp" alt="" width="104" height="104"><img src="assets/games/79c0c37a-caee-4e81-9f3b-6b32becf2918.webp" alt="" width="104" height="104"><img src="assets/games/20bffbad-6245-4d1f-8f98-8a2907dc07a1.webp" alt="" width="104" height="104"><img src="assets/games/b2455798-58b0-4dea-b778-ac9c85cfcccf.webp" alt="" width="104" height="104"><img src="assets/games/055b96b4-2d9d-4674-9ed6-c57ca4407b50.webp" alt="" width="104" height="104"></div><span class="num">1</span><div><b>Pick a Game</b><p>Free games for your phone, like mahjong, word games and puzzles.</p></div></div>
+      <div class="step"><div class="install" aria-hidden="true"><div class="device"><div class="ui"><div class="ring"><svg viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="20.5"/><circle class="fill" cx="23" cy="23" r="20.5"/></svg><img src="assets/games/1e5a56e5-2d78-4866-a711-8874e5f015ac.webp" alt="" width="34" height="34"></div><div class="state"><span class="s1">Installing…</span><span class="s2">Playing</span></div><div class="chips-m"><span class="chip-m">Level 2 <em>+$0.02</em></span><span class="chip-m">Level 20 <em>+$0.02</em></span><span class="chip-m">Level 500 <em>+$0.09</em></span></div></div></div></div><span class="num">2</span><div><b>Install and Play</b><p>The install and the milestones you reach give the amounts shown to The Salvation Army.</p></div></div>
       <div class="step"><div class="grow" aria-hidden="true"><div class="pail"><img src="assets/bucket.jpg" alt="" width="856" height="1000"><div class="drop"></div></div></div><span class="num">3</span><div><b>Watch Your Giving Grow</b><p>Come back any time to see your total.</p></div></div>
     </div>
   </section>
@@ -354,7 +325,7 @@
   const pail = document.querySelector(".pail");
   if(!pail || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const drop = pail.querySelector(".drop"), img = pail.querySelector("img");
-  const FALL = 600, GAP = 320, SIZE = 30;
+  const FALL = 600, GAP = 320, SIZE = 42;
   function coin(delay){
     const c = document.createElement("i");
     c.className = "coin";
@@ -362,13 +333,13 @@
     c.style.left = (drop.clientWidth * .4982 - SIZE / 2) + "px";
     drop.append(c);
     const slot = drop.clientHeight;
-    const angle = Math.random() * 360, fx = Math.random() < .5 ? -1 : 1, fy = Math.random() < .4 ? -1 : 1;
-    const tilt = (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12);
-    const at = (y, a) => `translateY(${y}px) rotate(${a}deg) scale(${fx},${fy})`;
+    // Face-on with a small wobble, so each one reads as a coin, not a leaf
+    const tilt = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 5);
+    const at = (y, a) => `translateY(${y}px) rotate(${a}deg)`;
     c.animate([
-      { transform: at(-SIZE - 10, angle - tilt), opacity: 0 },
+      { transform: at(-SIZE - 10, -tilt), opacity: 0 },
       { opacity: 1, offset: .2 },
-      { transform: at(slot, angle + tilt), opacity: 1 }
+      { transform: at(slot, tilt), opacity: 1 }
     ], { duration: FALL, delay, easing: "cubic-bezier(.4,0,.8,.55)", fill: "both" }).finished.then(() => c.remove());
     img.animate([
       { transform: "none" },
@@ -409,26 +380,6 @@
   const setHeight = () => snow.style.setProperty("--h", (banner.offsetHeight + 24) + "px");
   setHeight();
   addEventListener("resize", setHeight);
-})();
-</script>
-<script>
-// Hero game card: each green amount slides up from just below its line, once, row by row, when the card comes into view
-(function(){
-  const els = [...document.querySelectorAll(".game-card .ms em, .game-card .total strong")];
-  if(!els.length) return;
-  els.forEach(el => { el.innerHTML = `<span class="slide-up"><span>${el.textContent}</span></span>`; });
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const inner = els.map(el => el.querySelector(".slide-up > span"));
-  inner.forEach(sp => { sp.style.transform = "translateY(110%)"; });
-  const io = new IntersectionObserver(([e]) => {
-    if(!e.isIntersecting) return;
-    io.disconnect();
-    inner.forEach((sp, i) => sp.animate(
-      [{ transform: "translateY(110%)" }, { transform: "translateY(0)" }],
-      { duration: 550, delay: 250 + i * 140, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
-    ).finished.then(() => { sp.style.transform = "none"; }));
-  });
-  io.observe(document.querySelector(".game-card"));
 })();
 </script>
 <script src="assets/dev-nav.js"></script> <!-- DEV NAV: delete this line to remove the dev navigation -->

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gift of Games: give to The Salvation Army by playing free mobile games</title>
 <style>
-  @font-face{font-family:"Creato Display";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Regular.otf) format("opentype")}
-  @font-face{font-family:"Creato Display";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Medium.otf) format("opentype")}
-  @font-face{font-family:"Creato Display";font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Bold.otf) format("opentype")}
-  @font-face{font-family:"Creato Display";font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/CreatoDisplay-ExtraBold.otf) format("opentype")}
-  @font-face{font-family:"Creato Display";font-style:normal;font-weight:900;font-display:swap;src:url(/assets/fonts/CreatoDisplay-Black.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/CreatoDisplay-Regular.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/CreatoDisplay-Medium.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/CreatoDisplay-Bold.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/CreatoDisplay-ExtraBold.otf) format("opentype")}
+  @font-face{font-family:"Creato Display";font-style:normal;font-weight:900;font-display:swap;src:url(assets/fonts/CreatoDisplay-Black.otf) format("opentype")}
   :root{
     --red:#eb2533; --red-strong:#eb2533; --pink:#ffd3d7; --pink-bg:#fdecee;
     --ink:#373a3b; --muted:#5e6263; --cream:#efefef; --line:#ece6dc;
@@ -28,14 +28,14 @@
   .hero{color:#fff;position:relative;background:
     linear-gradient(180deg,rgba(24,14,10,.45) 0,rgba(24,14,10,0) 140px),
     linear-gradient(90deg,rgba(24,14,10,.78) 0%,rgba(24,14,10,.6) 35%,rgba(24,14,10,.15) 62%,rgba(24,14,10,0) 75%),
-    url(/assets/hero-kettle.webp) right center/cover no-repeat,
+    url(assets/hero-kettle.webp) right center/cover no-repeat,
     #3a2a22}
   /* In-between widths crop the photo tighter, so the kettle sits behind the text: darken further across */
   @media (min-width:761px) and (max-width:1100px){
     .hero{background:
       linear-gradient(180deg,rgba(24,14,10,.45) 0,rgba(24,14,10,0) 140px),
       linear-gradient(90deg,rgba(24,14,10,.82) 0%,rgba(24,14,10,.72) 45%,rgba(24,14,10,.4) 70%,rgba(24,14,10,.12) 88%),
-      url(/assets/hero-kettle.webp) right center/cover no-repeat,
+      url(assets/hero-kettle.webp) right center/cover no-repeat,
       #3a2a22}
   }
   /* Inset card: the page shows around it. The game card still overlaps the bottom edge, so no overflow clipping */
@@ -101,12 +101,12 @@
   .pail{position:relative;width:120px}
   .pail img{display:block;width:100%;height:auto;transform-origin:50% 100%}
   .pail .drop{position:absolute;left:0;right:0;top:0;height:calc(120px * .4533);clip-path:inset(-200px -80px 0 -80px);pointer-events:none}
-  .pail .coin{position:absolute;top:0;background:url(/assets/coin.png) center/contain no-repeat;opacity:0}
+  .pail .coin{position:absolute;top:0;background:url(assets/coin.png) center/contain no-repeat;opacity:0}
   /* Step 2 graphic: a phone frame (image) with a game installing on its screen (ring fills), then its milestones
      pop up as chips, all centred on the screen. One 5.2s CSS loop.
      Frame image is 640×471: the screen spans 20.1%–80.1% across; the camera pill ends 27.6% down. */
   .install{width:100%;height:200px;margin-bottom:6px;display:flex;justify-content:center}
-  .device{position:relative;width:260px;height:200px;background:url(/assets/phone.png) top center/260px auto no-repeat}
+  .device{position:relative;width:260px;height:200px;background:url(assets/phone.png) top center/260px auto no-repeat}
   .device .ui{position:absolute;left:20.1%;right:19.9%;top:59px;bottom:0;display:flex;flex-direction:column;align-items:center}
   .ring{position:relative;width:46px;height:46px}
   .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -171,7 +171,7 @@
   /* Snow image with a red overlay so the white text stays legible; equal padding top and bottom.
      Falling snow is added by a script (bottom of the page) into .snow. */
   .closing{position:relative;overflow:hidden;color:#fff;text-align:center;padding:96px 24px;margin:80px 16px 0;border-radius:28px;
-    background:linear-gradient(rgba(214,24,36,.55),rgba(214,24,36,.55)),#e8252e url(/assets/cta-bg.webp) center/cover no-repeat}
+    background:linear-gradient(rgba(214,24,36,.55),rgba(214,24,36,.55)),#e8252e url(assets/cta-bg.webp) center/cover no-repeat}
   .closing > *:not(.snow){position:relative;z-index:1}
   .snow{position:absolute;inset:0;pointer-events:none;z-index:0}
   .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:snow-fall linear infinite}
@@ -195,7 +195,7 @@
     /* Phone: text spans the full width, so darken top to bottom. The photo is shifted to the people and tree so the red bow and kettle aren't behind the red headline */
     .hero{background:
       linear-gradient(180deg,rgba(24,14,10,.55) 0%,rgba(24,14,10,.72) 45%,rgba(24,14,10,.82) 100%),
-      url(/assets/hero-kettle.webp) 40% center/cover no-repeat,
+      url(assets/hero-kettle.webp) 40% center/cover no-repeat,
       #3a2a22}
     .hero{margin:10px 10px 0;border-radius:22px}
     .closing{margin:60px 10px 0;border-radius:22px;padding:64px 20px}
@@ -225,7 +225,7 @@
         <h1>Donate to the<br>Salvation Army<br><span class="soft">by Playing Games</span></h1>
         <p class="lede">Give your time, not your money. Installing a free game and reaching its milestones give set amounts to The Salvation Army. The money comes from the game studios, never from you.</p>
         <div class="cta-row">
-          <a class="btn" href="/play">Pick a game</a>
+          <a class="btn" href="play/">Pick a game</a>
           <span class="free"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Always free for you. No sign-up needed</span>
         </div>
         <div class="qr">
@@ -252,9 +252,9 @@
   <section class="first" id="how">
     <h2>How It Works</h2>
     <div class="steps">
-      <div class="step"><div class="shuffle" aria-hidden="true"><img src="/assets/games/7f7a10bf-4880-4359-b5a8-a5c2bd3c771c.webp" alt="" width="104" height="104"><img src="/assets/games/8fb74f99-a4c7-4415-8a84-95afcf3639d2.webp" alt="" width="104" height="104"><img src="/assets/games/e782eaec-8488-4b1e-a709-938fcb4c8fa6.webp" alt="" width="104" height="104"><img src="/assets/games/055b96b4-2d9d-4674-9ed6-c57ca4407b50.webp" alt="" width="104" height="104"><img src="/assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="104" height="104"></div><span class="num">1</span><div><b>Pick a Game</b><p>Free games for your phone, from puzzles to strategy.</p></div></div>
-      <div class="step"><div class="install" aria-hidden="true"><div class="device"><div class="ui"><div class="ring"><svg viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="20.5"/><circle class="fill" cx="23" cy="23" r="20.5"/></svg><img src="/assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="34" height="34"></div><div class="state"><span class="s1">Installing…</span><span class="s2">Playing</span></div><div class="chips-m"><span class="chip-m">Level 2 <em>+$0.08</em></span><span class="chip-m">Level 9 <em>+$0.20</em></span><span class="chip-m">Level 25 <em>+$0.72</em></span></div></div></div></div><span class="num">2</span><div><b>Install and Play</b><p>The install and the milestones you reach give the amounts shown to The Salvation Army.</p></div></div>
-      <div class="step"><div class="grow" aria-hidden="true"><div class="pail"><img src="/assets/bucket.jpg" alt="" width="856" height="1000"><div class="drop"></div></div></div><span class="num">3</span><div><b>Watch Your Giving Grow</b><p>Come back any time to see your total.</p></div></div>
+      <div class="step"><div class="shuffle" aria-hidden="true"><img src="assets/games/7f7a10bf-4880-4359-b5a8-a5c2bd3c771c.webp" alt="" width="104" height="104"><img src="assets/games/8fb74f99-a4c7-4415-8a84-95afcf3639d2.webp" alt="" width="104" height="104"><img src="assets/games/e782eaec-8488-4b1e-a709-938fcb4c8fa6.webp" alt="" width="104" height="104"><img src="assets/games/055b96b4-2d9d-4674-9ed6-c57ca4407b50.webp" alt="" width="104" height="104"><img src="assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="104" height="104"></div><span class="num">1</span><div><b>Pick a Game</b><p>Free games for your phone, from puzzles to strategy.</p></div></div>
+      <div class="step"><div class="install" aria-hidden="true"><div class="device"><div class="ui"><div class="ring"><svg viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="20.5"/><circle class="fill" cx="23" cy="23" r="20.5"/></svg><img src="assets/games/75d0e1a5-ea25-4cd7-926e-72fd0b32fcc5.webp" alt="" width="34" height="34"></div><div class="state"><span class="s1">Installing…</span><span class="s2">Playing</span></div><div class="chips-m"><span class="chip-m">Level 2 <em>+$0.08</em></span><span class="chip-m">Level 9 <em>+$0.20</em></span><span class="chip-m">Level 25 <em>+$0.72</em></span></div></div></div></div><span class="num">2</span><div><b>Install and Play</b><p>The install and the milestones you reach give the amounts shown to The Salvation Army.</p></div></div>
+      <div class="step"><div class="grow" aria-hidden="true"><div class="pail"><img src="assets/bucket.jpg" alt="" width="856" height="1000"><div class="drop"></div></div></div><span class="num">3</span><div><b>Watch Your Giving Grow</b><p>Come back any time to see your total.</p></div></div>
     </div>
   </section>
 
@@ -299,7 +299,7 @@
 <section class="closing"><div class="snow" aria-hidden="true"></div>
   <h2>Make Every Game You Play Give Back</h2>
   <p>Installing a game and reaching its milestones gives to The Salvation Army.</p>
-  <a class="btn" href="/play">Pick a game</a>
+  <a class="btn" href="play/">Pick a game</a>
 </section>
 
 <footer>
@@ -420,6 +420,6 @@
   io.observe(document.querySelector(".game-card"));
 })();
 </script>
-<script src="/assets/dev-nav.js"></script> <!-- DEV NAV: delete this line to remove the dev navigation -->
+<script src="assets/dev-nav.js"></script> <!-- DEV NAV: delete this line to remove the dev navigation -->
 </body>
 </html>

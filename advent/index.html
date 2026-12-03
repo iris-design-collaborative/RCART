@@ -15,7 +15,7 @@
      falls back to Palatino / Georgia, which gives the same slightly old-fashioned print feel. */
   :root{
     --red:#ef3e42; --red-dark:#c5000e; --red-deep:#9e121c; --navy:#002056; --gold:#f2ab53;
-    --ink:#1c1b1f; --ink-2:#575757; --page:#efefef; --card:#fff; --line:#e2e2e2; --paper:#fff8ec;
+    --ink:#1c1b1f; --ink-2:#575757; --page:#efefef; --card:#fff; --line:#e2e2e2; --paper:#fff;
     --give:#12825f; --give-bg:#e3f2ec;
     --serif:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;
     --shadow:0 1px 2px rgba(28,27,31,.06),0 4px 14px rgba(28,27,31,.06);
@@ -124,7 +124,7 @@
 <div class="shell">
   <header>
     <img src="../assets/shield.svg" alt="The Salvation Army" width="34" height="40">
-    <div class="title"><h1>Gift of Games</h1><p>Open a door. Play. Give.</p></div>
+    <div class="title"><h1>Gift of Games</h1><p>Red Kettle Advent Calendar</p></div>
     <a class="login" href="https://giftofgames.org/giving">Log in</a>
   </header>
 
@@ -219,7 +219,6 @@
       const isOpen = opened.has(d);
       b.classList.toggle("open", isOpen);
       b.classList.toggle("today", d === today);
-      b.classList.toggle("locked", d > today);
       b.classList.toggle("picked", d === picked && isOpen);
       b.setAttribute("aria-label", isOpen ? `Door ${d}, open: ${g.name}` : d > today ? `Door ${d}, opens December ${d}` : `Door ${d}${d===today?", today":""}, open it`);
     });

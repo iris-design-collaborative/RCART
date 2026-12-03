@@ -325,11 +325,11 @@
   const pail = document.querySelector(".pail");
   if(!pail || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const drop = pail.querySelector(".drop"), img = pail.querySelector("img");
-  const FALL = 600, GAP = 320, SIZE = 42;
+  const FALL = 600, GAP = 320, SIZE = 56;
   function coin(delay){
     const c = document.createElement("i");
     c.className = "coin";
-    c.style.width = SIZE + "px"; c.style.height = SIZE * 1.023 + "px";
+    c.style.width = SIZE + "px"; c.style.height = SIZE * 1.01 + "px";   // assets/coin.png is 198x200
     c.style.left = (drop.clientWidth * .4982 - SIZE / 2) + "px";
     drop.append(c);
     const slot = drop.clientHeight;

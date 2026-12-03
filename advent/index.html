@@ -233,7 +233,7 @@
     const left = 24 - today, todayOpen = played.has(today);
     document.querySelector("#cal-title").innerHTML = !today ? `Doors open <em>December 1.</em>`
       : todayOpen ? (today === 24 ? `All 24 done. <em>Merry Christmas!</em>` : `Day ${today} done. <em>${left} ${left === 1 ? "door" : "doors"} to go.</em>`)
-      : `Door ${today} is waiting. <em>Play a game to open it.</em>`;
+      : `<em>Play a game to open door ${today}.</em>`;
     const n = played.size, k = streak();
     document.querySelector(".open-count").textContent = n;
     document.querySelector(".open-word").textContent = n === 1 ? "door" : "doors";

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Mini-games · RCRT prototype</title>
+<meta name="claude:search" content="A playable prototype of three short mobile mini-games: Block Fit, a shape puzzle where you drag four given pieces to fill a blue heart outline; Coin Catch, where you slide a plate to catch falling coins and dodge bombs; and Stack Up, a timing game where you tap to stack blocks into a tower. Every score flies into a shared coin counter. Bright cobalt and coin gold arcade style.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E2A78;      /* sky ink */
+  --ink-deep:#141C55;
+  --ink-shadow:#0F1650;
+  --gold:#FFC531;     /* coin gold */
+  --gold-d:#E09A00;   /* coin edge */
+  --mint:#3DDC97;
+  --berry:#FF5A79;
+  --cloud:#F3F5FF;
+  --display:'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --body:'DM Sans', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#0E1546;font-family:var(--body);color:var(--cloud);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.app{max-width:440px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 0%,#2B3A9A 0%,var(--ink) 55%,#18226A 100%)}
+
+/* header */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;min-height:64px}
+.bar h1{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.3px;margin:0;flex:1}
+.back{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer}
+.back svg{width:20px;height:20px}
+.wallet{display:flex;align-items:center;gap:6px;background:var(--gold);color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;
+  font-family:var(--display);font-size:19px;box-shadow:0 3px 0 var(--gold-d);font-variant-numeric:tabular-nums}
+.wallet.bump{animation:bump .22s ease-out}
+.wallet.loss{animation:loss .35s ease-out}
+@keyframes bump{50%{transform:scale(1.12)}}
+@keyframes loss{25%{transform:translateX(-4px);background:var(--berry)}75%{transform:translateX(4px);background:var(--berry)}}
+
+.coin-ico,.fly-coin{width:24px;height:24px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 36% 30%,#FFF0B3 0 14%,#FFD452 34%,var(--gold) 58%,var(--gold-d) 100%);
+  box-shadow:inset 0 0 0 2px var(--gold-d),inset 0 0 0 4px #FFDD70}
+
+/* hub */
+.hub{flex:1;overflow:auto;padding:2px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.intro{margin:0 0 4px;font-size:15px;line-height:1.45;color:rgba(243,245,255,.78)}
+.tile{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;text-align:left;width:100%;
+  background:var(--cloud);color:var(--ink);border:0;border-radius:22px;padding:14px;cursor:pointer;
+  box-shadow:0 5px 0 var(--ink-shadow);transition:transform .1s,box-shadow .1s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink-shadow)}
+.tile h2{font-family:var(--display);font-weight:400;font-size:23px;margin:0 0 3px}
+.tile p{margin:0 0 7px;font-size:14px;line-height:1.38;color:#3A4590}
+.tile .meta{font-size:12px;font-weight:700;color:#5D67AD;letter-spacing:.2px}
+.note{margin-top:auto;padding-top:8px;text-align:center;font-size:12px;color:rgba(243,245,255,.5)}
+
+.art{width:92px;height:92px;border-radius:16px;background:var(--ink);position:relative;overflow:hidden}
+.art-block{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:3px;padding:14px 10px}
+.art-block span{border-radius:3px;background:transparent}
+.art-block .h{background:#3553D6}
+.art-block .g{background:var(--gold)}.art-block .m{background:var(--mint)}.art-block .b{background:var(--berry)}.art-block .s{background:#6FA8FF}
+.art-catch .c{position:absolute;width:16px;height:16px}
+.art-catch .c:nth-child(1){left:20px;top:12px}.art-catch .c:nth-child(2){left:52px;top:30px}.art-catch .c:nth-child(3){left:36px;top:50px}
+.art-catch .plate{position:absolute;left:18px;right:18px;bottom:12px;height:12px;border-radius:0 0 30px 30px;background:var(--cloud);box-shadow:0 -3px 0 #C9CFF0 inset}
+.art-stack span{position:absolute;height:13px;border-radius:3px}
+.art-stack span:nth-child(1){left:22px;width:48px;bottom:12px;background:#6FA8FF}
+.art-stack span:nth-child(2){left:26px;width:44px;bottom:26px;background:#B69CFF}
+.art-stack span:nth-child(3){left:26px;width:40px;bottom:40px;background:var(--berry)}
+.art-stack span:nth-child(4){left:30px;width:36px;bottom:54px;background:var(--gold)}
+.art-stack span:nth-child(5){left:52px;width:36px;bottom:68px;background:var(--mint);opacity:.9}
+
+/* stage */
+.stage{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:0 18px 10px;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.hud .round{display:flex;align-items:center;gap:6px;color:var(--gold)}
+.hud .round .coin-ico{width:20px;height:20px}
+.game-root{flex:1;position:relative;min-height:0}
+.cv{display:block;touch-action:none;cursor:pointer}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(14,21,70,.85);
+  padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;animation:hint 2.8s forwards;z-index:3}
+@keyframes hint{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+
+/* Block Fit */
+.bf{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 16px 18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board{width:min(100%,340px,max(220px,calc((100dvh - 400px) * 1.25)));aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:6px;
+  background:var(--ink-deep);border-radius:16px;box-shadow:0 4px 0 var(--ink-shadow) inset}
+.cell{border-radius:5px;background:rgba(255,255,255,.07);transition:background .08s}
+.board.shape{background:none;box-shadow:none;padding:0}
+.cell.t{background:#3553D6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.cell.off{background:transparent}
+.cell.filled{cursor:pointer}
+.cell.filled,.piece span,.drag-piece span{box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.4)}
+.cell.ghost{background:rgba(255,255,255,.3)}
+.cell.pop{animation:pop .22s ease-out}
+.cell.clearing{animation:clear .26s ease-in forwards}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes clear{to{transform:scale(.2) rotate(20deg);opacity:0}}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:84px;width:min(100%,380px);align-items:center;justify-items:center}
+.bf-note{margin:-8px 0 0;font-size:13px;color:rgba(243,245,255,.6)}
+.slot{display:grid;place-items:center;width:100%;height:100%}
+.piece{--pc:20px;display:grid;gap:2px;background:none;border:0;padding:9px;border-radius:14px;cursor:grab;touch-action:none}
+.piece span{border-radius:4px}
+.piece.sel{background:rgba(255,255,255,.12);outline:2px solid var(--gold)}
+.piece.dead{opacity:.3}
+.piece.lifting{opacity:.2}
+.drag-piece{position:absolute;left:0;top:0;display:grid;opacity:0;pointer-events:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
+.drag-piece span{border-radius:5px}
+
+/* fx layer */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.fly-coin{position:absolute;left:0;top:0}
+.float{position:absolute;font-family:var(--display);font-size:26px;color:var(--gold);text-shadow:0 2px 0 var(--ink-shadow);
+  transform:translate(-50%,-50%);animation:floatUp .9s ease-out forwards;white-space:nowrap}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+
+/* end sheet */
+.sheet{position:absolute;inset:0;z-index:5;background:rgba(14,21,70,.72);display:flex;align-items:flex-end;padding:16px}
+.sheet-card{width:100%;background:var(--cloud);color:var(--ink);border-radius:26px;padding:24px 20px 14px;text-align:center;animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.sheet-line{margin:0;font-weight:600;font-size:15px;color:#4A549C}
+.sheet-n{margin:6px 0 2px;font-family:var(--display);font-size:60px;line-height:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.sheet-n .coin-ico{width:46px;height:46px;box-shadow:inset 0 0 0 3px var(--gold-d),inset 0 0 0 7px #FFDD70}
+.sheet-sub{margin:0 0 18px;font-size:14px;color:#5D67AD}
+.btn{display:block;width:100%;height:54px;border-radius:16px;border:0;font-weight:700;font-size:17px;cursor:pointer}
+.btn.primary{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--gold-d)}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gold-d)}
+.btn.quiet{background:transparent;color:var(--ink);margin-top:6px}
+
+@media (prefers-reduced-motion: reduce){
+  .wallet.bump,.wallet.loss,.cell.pop,.sheet-card,.float{animation:none}
+  .cell.clearing{animation-duration:.01ms}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <button class="back" id="back" aria-label="Back to games" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 id="title">Mini-games</h1>
+    <div class="wallet" id="wallet" aria-live="polite"><span class="coin-ico" aria-hidden="true"></span><span id="walletN">0</span><span class="sr" hidden> coins</span></div>
+  </header>
+
+  <main class="hub" id="hub">
+    <p class="intro">Short games for the board's mini-game spots. Everything you score drops into your coins up top.</p>
+
+    <button class="tile" data-game="block">
+      <div class="art art-block" aria-hidden="true">
+        <span></span><span class="b"></span><span></span><span class="g"></span><span></span>
+        <span class="b"></span><span class="b"></span><span class="h"></span><span class="g"></span><span class="g"></span>
+        <span></span><span class="m"></span><span class="h"></span><span class="h"></span><span></span>
+        <span></span><span></span><span class="h"></span><span></span><span></span>
+      </div>
+      <div><h2>Block Fit</h2><p>Drop four pieces into the blue heart until it is full.</p><span class="meta">60 sec · +30 for a full heart, +1 a second left</span></div>
+    </button>
+
+    <button class="tile" data-game="catch">
+      <div class="art art-catch" aria-hidden="true">
+        <span class="c coin-ico"></span><span class="c coin-ico"></span><span class="c coin-ico"></span><span class="plate"></span>
+      </div>
+      <div><h2>Coin Catch</h2><p>Slide the plate to catch falling coins. Dodge the bombs.</p><span class="meta">30 sec · +1 a coin, +5 a big coin</span></div>
+    </button>
+
+    <button class="tile" data-game="stack">
+      <div class="art art-stack" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div><h2>Stack Up</h2><p>Tap to drop each block on the tower. Whatever hangs over gets cut off.</p><span class="meta">Until you miss · +1 a floor, +3 a perfect drop</span></div>
+    </button>
+
+    <p class="note">Prototype for review. Coin amounts are placeholders.</p>
+  </main>
+
+  <section class="stage" id="stage" hidden>
+    <div class="hud"><span id="hudStatus">0:30</span><span class="round"><span class="coin-ico" aria-hidden="true"></span><span id="hudRound">+0</span></span></div>
+    <div class="game-root" id="gameRoot"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetN" hidden>
+      <div class="sheet-card">
+        <p class="sheet-line" id="sheetLine"></p>
+        <p class="sheet-n"><span class="coin-ico" aria-hidden="true"></span><span id="sheetN">+0</span></p>
+        <p class="sheet-sub">added to your coins</p>
+        <button class="btn primary" id="again">Play again</button>
+        <button class="btn quiet" id="toHub">Back to games</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx = $('#fx'), walletBox = $('#wallet'), walletN = $('#walletN');
+const hub = $('#hub'), stage = $('#stage'), backBtn = $('#back'), titleEl = $('#title');
+const gameRoot = $('#gameRoot'), hudStatus = $('#hudStatus'), hudRound = $('#hudRound');
+const sheet = $('#sheet');
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const buzz = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- wallet and flying coins ---------- */
+let walletShown = 0;
+function renderWallet() { walletN.textContent = walletShown.toLocaleString('en-US'); }
+function pulse(cls) { walletBox.classList.remove('bump', 'loss'); void walletBox.offsetWidth; walletBox.classList.add(cls); }
+
+function flyCoins(x, y, amount) {
+  if (amount <= 0) return;
+  if (reduceMotion) { walletShown += amount; renderWallet(); pulse('bump'); return; }
+  const k = Math.min(amount, 5), base = Math.floor(amount / k), rest = amount - base * k;
+  const wr = walletBox.getBoundingClientRect();
+  const tx = wr.left + 16, ty = wr.top + wr.height / 2;
+  for (let i = 0; i < k; i++) {
+    const share = base + (i < rest ? 1 : 0);
+    const el = document.createElement('div');
+    el.className = 'fly-coin';
+    fx.appendChild(el);
+    const sx = x + (Math.random() - .5) * 26, sy = y + (Math.random() - .5) * 18;
+    const mx = (sx + tx) / 2 + (Math.random() - .5) * 70, my = Math.min(sy, ty) - 50 - Math.random() * 50;
+    const a = el.animate([
+      { transform: `translate(${sx - 12}px,${sy - 12}px) scale(.5)`, opacity: 0 },
+      { transform: `translate(${sx - 12}px,${sy - 12}px) scale(1.15)`, opacity: 1, offset: .14 },
+      { transform: `translate(${mx - 12}px,${my - 12}px) scale(1)`, opacity: 1, offset: .55 },
+      { transform: `translate(${tx - 12}px,${ty - 12}px) scale(.75)`, opacity: 1 }
+    ], { duration: 620 + i * 75, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+    a.onfinish = () => { el.remove(); walletShown += share; renderWallet(); pulse('bump'); };
+  }
+}
+function floatText(text, x, y, color) {
+  const el = document.createElement('div');
+  el.className = 'float'; el.textContent = text;
+  if (color) el.style.color = color;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), 950);
+}
+
+/* ---------- round control ---------- */
+let current = null, currentKey = null, roundCoins = 0, roundId = 0;
+
+function makeApi(id) {
+  const live = () => id === roundId;
+  return {
+    add(n, x, y) { if (!live()) return; roundCoins += n; hudRound.textContent = '+' + roundCoins; flyCoins(x, y, n); },
+    take(n) {
+      if (!live()) return;
+      const t = Math.min(n, roundCoins);
+      roundCoins -= t; hudRound.textContent = '+' + roundCoins;
+      walletShown = Math.max(0, walletShown - t); renderWallet(); pulse('loss');
+      return t;
+    },
+    status(t) { if (live()) hudStatus.textContent = t; },
+    float: floatText,
+    end(line) {
+      if (!live()) return;
+      roundId++;
+      if (current) current.stop();
+      $('#sheetLine').textContent = line;
+      $('#sheetN').textContent = '+' + roundCoins;
+      sheet.hidden = false;
+      $('#again').focus();
+    }
+  };
+}
+
+function clearFx() { fx.querySelectorAll('.drag-piece').forEach(n => n.remove()); }
+function startRound() {
+  if (current) current.stop();
+  clearFx();
+  roundId++;
+  sheet.hidden = true;
+  roundCoins = 0; hudRound.textContent = '+0';
+  gameRoot.innerHTML = '';
+  const G = GAMES[currentKey];
+  current = G.create(gameRoot, makeApi(roundId));
+  const hint = document.createElement('div');
+  hint.className = 'hint'; hint.textContent = G.hint;
+  gameRoot.appendChild(hint);
+  setTimeout(() => hint.remove(), 2900);
+}
+function openGame(key) {
+  currentKey = key;
+  hub.hidden = true; stage.hidden = false; backBtn.hidden = false;
+  titleEl.textContent = GAMES[key].title;
+  startRound();
+}
+function leave() {
+  roundId++;
+  if (current) { current.stop(); current = null; }
+  clearFx();
+  gameRoot.innerHTML = '';
+  sheet.hidden = true; stage.hidden = true; hub.hidden = false; backBtn.hidden = true;
+  titleEl.textContent = 'Mini-games';
+  const tile = document.querySelector(`.tile[data-game="${currentKey}"]`);
+  if (tile) tile.focus();
+}
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => openGame(t.dataset.game)));
+backBtn.addEventListener('click', leave);
+$('#toHub').addEventListener('click', leave);
+$('#again').addEventListener('click', startRound);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !stage.hidden) leave(); });
+
+function fitCanvas(root, cv, ctx) {
+  const r = root.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { W: r.width, H: r.height };
+}
+function drawCoin(ctx, x, y, r, spin, label) {
+  const sx = Math.max(.22, Math.abs(Math.cos(spin)));
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#E09A00'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r * .84, 0, Math.PI * 2); ctx.fillStyle = '#FFC531'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r * .62, 0, Math.PI * 2); ctx.strokeStyle = '#FFDD70'; ctx.lineWidth = Math.max(1.5, r * .12); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-r * .32, -r * .36, r * .18, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+  if (label && sx > .55) { ctx.fillStyle = '#9A5B00'; ctx.font = `${Math.round(r * 1.05)}px 'Lilita One', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, r * .06); }
+  ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* ======================================================
+   Block Fit: fill the blue shape with the given pieces
+   ====================================================== */
+// One default puzzle (easy): a small heart cut into four pieces. X = blue cell to fill.
+const PUZZLE = {
+  rows: 4, cols: 5,
+  shape: ['XX.XX', 'XXXXX', '.XXX.', '..X..'],
+  pieces: [
+    { cells: [[0,1],[1,0],[1,1],[1,2]], color: '#3DDC97' },
+    { cells: [[0,0],[0,1],[1,0],[1,1]], color: '#FF5A79' },
+    { cells: [[0,0]],                   color: '#6FA8FF' },
+    { cells: [[0,0],[0,1],[1,0],[1,1]], color: '#FFC531' }
+  ]
+};
+// a drop up to one cell off still lands in the nearest spot that fits
+const NEAR = [[0,0],[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[-1,1],[1,-1],[1,1]];
+
+const BlockFit = {
+  title: 'Block Fit',
+  hint: 'Drop the 4 pieces into the blue heart',
+  create(root, api) {
+    const R = PUZZLE.rows, C = PUZZLE.cols, TIME = 60;
+    const target = PUZZLE.shape.map(row => [...row].map(ch => ch === 'X'));
+    const total = target.flat().filter(Boolean).length;
+    const owner = Array.from({ length: R }, () => Array(C).fill(-1));
+    const pieces = PUZZLE.pieces.map(p => ({ cells: p.cells, color: p.color, at: null }));
+    root.innerHTML = `<div class="bf"><div class="board shape" style="grid-template-columns:repeat(${C},1fr);aspect-ratio:${C}/${R}" aria-label="Blue heart to fill"></div><div class="tray" style="grid-template-columns:repeat(${PUZZLE.pieces.length},1fr)" aria-label="Pieces"></div><p class="bf-note">Tap a placed piece to take it back.</p></div>`;
+    const boardEl = root.querySelector('.board'), trayEl = root.querySelector('.tray');
+    const cells = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const d = document.createElement('div');
+      d.className = 'cell ' + (target[r][c] ? 't' : 'off');
+      d.dataset.r = r; d.dataset.c = c;
+      boardEl.appendChild(d); cells.push(d);
+    }
+    const cellAt = (r, c) => cells[r * C + c];
+    const dims = p => p.cells.reduce((d, [r, c]) => ({ h: Math.max(d.h, r + 1), w: Math.max(d.w, c + 1) }), { h: 0, w: 0 });
+    const fits = (p, r0, c0) => p.cells.every(([r, c]) => {
+      const y = r0 + r, x = c0 + c;
+      return y >= 0 && x >= 0 && y < R && x < C && target[y][x] && owner[y][x] < 0;
+    });
+    const snap = (p, r0, c0) => { for (const [dr, dc] of NEAR) if (fits(p, r0 + dr, c0 + dc)) return [r0 + dr, c0 + dc]; return null; };
+    // tapping a blue cell places the piece so that it covers that cell
+    const coverAt = (p, r, c) => { for (const [pr, pc] of p.cells) if (fits(p, r - pr, c - pc)) return [r - pr, c - pc]; return snap(p, r, c); };
+    let selected = -1, running = true, left = TIME, drag = null, filled = 0;
+
+    function renderTray() {
+      trayEl.innerHTML = '';
+      pieces.forEach((p, i) => {
+        const slot = document.createElement('div'); slot.className = 'slot';
+        if (!p.at) {
+          const { h, w } = dims(p);
+          const el = document.createElement('button');
+          el.className = 'piece' + (i === selected ? ' sel' : '');
+          el.style.gridTemplateColumns = `repeat(${w}, var(--pc))`;
+          el.style.gridTemplateRows = `repeat(${h}, var(--pc))`;
+          el.setAttribute('aria-label', `Piece of ${p.cells.length} blocks`);
+          p.cells.forEach(([r, c]) => { const b = document.createElement('span'); b.style.gridRow = r + 1; b.style.gridColumn = c + 1; b.style.background = p.color; el.appendChild(b); });
+          el.addEventListener('pointerdown', e => startDrag(e, i, el));
+          el.addEventListener('click', e => { if (e.detail === 0) toggleSelect(i); });
+          slot.appendChild(el);
+        }
+        trayEl.appendChild(slot);
+      });
+    }
+    function toggleSelect(i) { selected = selected === i ? -1 : i; clearPreview(); renderTray(); }
+    function clearPreview() { cells.forEach(c => c.classList.remove('ghost')); }
+    function preview(p, at) { clearPreview(); if (p && !p.at && at) p.cells.forEach(([r, c]) => cellAt(at[0] + r, at[1] + c).classList.add('ghost')); }
+    function centerOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+    function startDrag(e, i, el) {
+      if (!running || pieces[i].at) return;
+      e.preventDefault();
+      finishDrag();
+      const p = pieces[i];
+      const a = cells[0].getBoundingClientRect(), b = cells[1].getBoundingClientRect();
+      const pitch = b.left - a.left, size = a.width, gap = pitch - size;
+      const { h, w } = dims(p);
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-piece';
+      ghost.style.gridTemplateColumns = `repeat(${w}, ${size}px)`;
+      ghost.style.gridTemplateRows = `repeat(${h}, ${size}px)`;
+      ghost.style.gap = gap + 'px';
+      p.cells.forEach(([r, c]) => { const s = document.createElement('span'); s.style.gridRow = r + 1; s.style.gridColumn = c + 1; s.style.background = p.color; ghost.appendChild(s); });
+      fx.appendChild(ghost);
+      const lift = e.pointerType === 'mouse' ? 0 : 84;
+      drag = { id: e.pointerId, i, p, el, ghost, x0: e.clientX, y0: e.clientY, moved: false, lift, pitch, gw: w * pitch - gap, gh: h * pitch - gap, target: null };
+      // listen on the window: inside the app frame the piece itself can miss the release
+      window.addEventListener('pointermove', moveDrag);
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', finishDrag);
+      window.addEventListener('blur', finishDrag);
+      moveDrag(e);
+    }
+    function moveDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+        drag.moved = true; drag.ghost.style.opacity = 1; drag.el.classList.add('lifting');
+      }
+      const gx = e.clientX - drag.gw / 2, gy = e.clientY - drag.gh / 2 - drag.lift;
+      drag.ghost.style.transform = `translate(${gx}px, ${gy}px)`;
+      if (!drag.moved) return;
+      const f = cells[0].getBoundingClientRect();
+      const c0 = Math.round((gx - f.left) / drag.pitch), r0 = Math.round((gy - f.top) / drag.pitch);
+      drag.target = snap(drag.p, r0, c0);
+      preview(drag.p, drag.target);
+    }
+    function finishDrag() {
+      if (!drag) return;
+      window.removeEventListener('pointermove', moveDrag);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      window.removeEventListener('blur', finishDrag);
+      drag.ghost.remove(); drag.el.classList.remove('lifting'); clearPreview();
+      const d = drag; drag = null; return d;
+    }
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const d = finishDrag();
+      if (!d.moved) toggleSelect(d.i);
+      else if (d.target) place(d.i, d.target[0], d.target[1]);
+    }
+
+    boardEl.addEventListener('pointerover', e => {
+      if (selected < 0 || drag) return;
+      const cell = e.target.closest('.cell'); if (cell) preview(pieces[selected], coverAt(pieces[selected], +cell.dataset.r, +cell.dataset.c));
+    });
+    boardEl.addEventListener('pointerleave', () => { if (!drag) clearPreview(); });
+    boardEl.addEventListener('click', e => {
+      if (!running) return;
+      const cell = e.target.closest('.cell'); if (!cell) return;
+      const r = +cell.dataset.r, c = +cell.dataset.c;
+      if (owner[r][c] >= 0) { takeBack(owner[r][c]); return; }
+      if (selected >= 0) { const at = coverAt(pieces[selected], r, c); if (at) place(selected, at[0], at[1]); }
+    });
+
+    function place(i, r0, c0) {
+      const p = pieces[i];
+      p.cells.forEach(([r, c]) => {
+        owner[r0 + r][c0 + c] = i;
+        const el = cellAt(r0 + r, c0 + c);
+        el.style.background = p.color; el.classList.add('filled', 'pop');
+        setTimeout(() => el.classList.remove('pop'), 240);
+      });
+      p.at = [r0, c0]; filled += p.cells.length; selected = -1;
+      clearPreview(); renderTray(); buzz(8);
+      if (filled === total) solved();
+    }
+    function takeBack(i) {
+      const p = pieces[i], [r0, c0] = p.at;
+      p.cells.forEach(([r, c]) => {
+        owner[r0 + r][c0 + c] = -1;
+        const el = cellAt(r0 + r, c0 + c);
+        el.className = 'cell t'; el.style.background = '';
+      });
+      p.at = null; filled -= p.cells.length; selected = -1;
+      renderTray();
+    }
+    function solved() {
+      running = false; clearInterval(timer);
+      const used = TIME - left;
+      cells.forEach((el, k) => { if (el.classList.contains('t')) setTimeout(() => el.classList.add('pop'), (k % C) * 40 + Math.floor(k / C) * 30); });
+      const [x, y] = centerOf(boardEl);
+      api.float('Solved!', x, y - 20);
+      api.add(30 + left, x, y);
+      buzz([20, 40, 20]);
+      setTimeout(() => api.end(`Heart filled in ${fmt(used)}`), 1300);
+    }
+
+    api.status(fmt(left));
+    const timer = setInterval(() => {
+      if (!running) return;
+      left--; api.status(fmt(left));
+      if (left <= 0) {
+        running = false; clearInterval(timer); finishDrag();
+        const placed = pieces.filter(p => p.at).length;
+        const [x, y] = centerOf(boardEl);
+        if (placed) api.add(placed * 2, x, y);
+        api.end(`Time's up · ${placed} of ${pieces.length} pieces placed`);
+      }
+    }, 1000);
+
+    renderTray();
+    return { stop() { running = false; clearInterval(timer); finishDrag(); } };
+  }
+};
+
+/* ======================================================
+   Coin Catch
+   ====================================================== */
+const CoinCatch = {
+  title: 'Coin Catch',
+  hint: 'Slide anywhere to move the plate',
+  create(root, api) {
+    root.innerHTML = '<canvas class="cv" role="img" aria-label="Coin Catch. Move the plate with your finger, the mouse, or the arrow keys."></canvas>';
+    const cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+    let { W, H } = fitCanvas(root, cv, ctx);
+    const TIME = 30;
+    let t = 0, left = TIME, running = true, raf = 0, last = performance.now();
+    let items = [], pops = [], caught = 0, lost = 0, spawnIn = 1.1, firstDone = false;
+    const keys = { L: false, R: false };
+    const plate = { x: W / 2, target: W / 2, w: Math.min(104, W * .26), shake: 0 };
+    const plateY = () => H - 54;
+    const stars = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random() * .85, r: Math.random() * 1.3 + .4, tw: Math.random() * 6 }));
+
+    const spawn = (type, x, y, vy) => items.push({ type, x, y, vy, r: type === 'big' ? 19 : type === 'bomb' ? 15 : 13, spin: Math.random() * 6 });
+    const onPointer = e => { const r = cv.getBoundingClientRect(); plate.target = e.clientX - r.left; };
+    const onKey = e => {
+      const down = e.type === 'keydown';
+      if (e.key === 'ArrowLeft' || e.key === 'a') { keys.L = down; e.preventDefault(); }
+      if (e.key === 'ArrowRight' || e.key === 'd') { keys.R = down; e.preventDefault(); }
+    };
+    const onResize = () => { ({ W, H } = fitCanvas(root, cv, ctx)); };
+    cv.addEventListener('pointerdown', onPointer);
+    cv.addEventListener('pointermove', onPointer);
+    window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKey);
+    window.addEventListener('resize', onResize);
+
+    function step(now) {
+      if (!running) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+      const nl = Math.max(0, Math.ceil(TIME - t));
+      if (nl !== left) { left = nl; api.status(fmt(left)); }
+      if (t >= TIME) { running = false; draw(); api.end(lost ? `${caught} coins caught · ${lost} lost to bombs` : `${caught} coins caught · no bombs hit`); return; }
+
+      // the first coin drops straight into the plate, so the very first second pays out
+      if (!firstDone && t > .3) { firstDone = true; spawn('coin', plate.x, H * .4, 300); }
+      spawnIn -= dt;
+      if (firstDone && spawnIn <= 0) {
+        const prog = t / TIME;
+        spawnIn = .72 - .38 * prog + Math.random() * .22;
+        const roll = Math.random();
+        const type = (t > 3 && roll < .17) ? 'bomb' : roll > .9 ? 'big' : 'coin';
+        const vy = (150 + prog * 180) * (type === 'big' ? 1.25 : 1) * (.85 + Math.random() * .3);
+        spawn(type, 26 + Math.random() * (W - 52), -26, vy);
+      }
+
+      if (keys.L) plate.target -= 460 * dt;
+      if (keys.R) plate.target += 460 * dt;
+      plate.target = clamp(plate.target, plate.w / 2, W - plate.w / 2);
+      plate.x += (plate.target - plate.x) * Math.min(1, dt * 18);
+      plate.shake = Math.max(0, plate.shake - dt);
+
+      const py = plateY(), cr = cv.getBoundingClientRect();
+      for (const it of items) {
+        it.y += it.vy * dt; it.spin += dt * 4;
+        if (!it.done && it.y + it.r >= py - 6 && it.y - it.r <= py + 12 && Math.abs(it.x - plate.x) <= plate.w / 2 + it.r * .4) {
+          it.done = true;
+          if (it.type === 'bomb') {
+            lost += api.take(5) || 0; plate.shake = .45; buzz(70);
+            pops.push({ x: it.x, y: py - 30, txt: '−5', c: '#FF5A79', life: .9 });
+          } else {
+            const v = it.type === 'big' ? 5 : 1;
+            caught += v; api.add(v, cr.left + it.x, cr.top + py - 12); buzz(8);
+            pops.push({ x: it.x, y: py - 30, txt: '+' + v, c: '#FFC531', life: .7 });
+          }
+        }
+      }
+      items = items.filter(it => !it.done && it.y < H + 40);
+      pops.forEach(p => { p.life -= dt; p.y -= 46 * dt; });
+      pops = pops.filter(p => p.life > 0);
+      draw();
+      raf = requestAnimationFrame(step);
+    }
+
+    function draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1A2470'); g.addColorStop(1, '#3048B8');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) { ctx.globalAlpha = .35 + .3 * Math.sin(t * 2 + s.tw); ctx.fillStyle = '#F3F5FF'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+
+      for (const it of items) {
+        if (it.type === 'bomb') {
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fillStyle = '#0D1240'; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = '#FF5A79'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(it.x + 4, it.y - it.r + 1); ctx.quadraticCurveTo(it.x + 12, it.y - it.r - 8, it.x + 6, it.y - it.r - 13);
+          ctx.strokeStyle = '#C9CFF0'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(it.x + 6, it.y - it.r - 14, 3.5 + Math.sin(t * 30) * 1.2, 0, Math.PI * 2); ctx.fillStyle = '#FFC531'; ctx.fill();
+          ctx.fillStyle = '#FF5A79'; ctx.font = "14px 'Lilita One', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', it.x, it.y + 1);
+        } else {
+          drawCoin(ctx, it.x, it.y, it.r, it.spin, it.type === 'big' ? '5' : '');
+        }
+      }
+
+      const py = plateY();
+      const sh = plate.shake > 0 ? Math.sin(t * 70) * 6 * (plate.shake / .45) : 0;
+      const px = plate.x + sh, pw = plate.w;
+      ctx.fillStyle = 'rgba(8,12,50,.35)';
+      ctx.beginPath(); ctx.ellipse(px, py + 26, pw * .5, 7, 0, 0, Math.PI * 2); ctx.fill();
+      // coins piling up on the plate
+      const pile = Math.min(caught, 14);
+      for (let i = 0; i < pile; i++) {
+        const row = Math.floor(i / 5), col = i % 5;
+        const cx = px + (col - 2) * (pw * .15) + (row % 2) * 6, cy = py - 2 - row * 7;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 10, 5, 0, 0, Math.PI * 2); ctx.fillStyle = '#E09A00'; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, cy - 2, 10, 5, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFC531'; ctx.fill();
+      }
+      // the plate
+      ctx.beginPath();
+      ctx.moveTo(px - pw / 2, py); ctx.lineTo(px + pw / 2, py);
+      ctx.quadraticCurveTo(px + pw * .42, py + 20, px + pw * .28, py + 20);
+      ctx.lineTo(px - pw * .28, py + 20);
+      ctx.quadraticCurveTo(px - pw * .42, py + 20, px - pw / 2, py);
+      ctx.fillStyle = plate.shake > 0 ? '#FFD3DC' : '#F3F5FF'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px, py, pw / 2, 6, 0, 0, Math.PI * 2); ctx.fillStyle = '#C9CFF0'; ctx.fill();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "26px 'Lilita One', sans-serif";
+      for (const p of pops) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = '#0F1650'; ctx.fillText(p.txt, p.x, p.y + 2); ctx.fillStyle = p.c; ctx.fillText(p.txt, p.x, p.y); }
+      ctx.globalAlpha = 1;
+    }
+
+    api.status(fmt(TIME));
+    raf = requestAnimationFrame(t0 => { last = t0; step(t0); });
+    return { stop() {
+      running = false; cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('resize', onResize);
+    } };
+  }
+};
+
+/* ======================================================
+   Stack Up
+   ====================================================== */
+const STACK_STOPS = ['#6FA8FF', '#B69CFF', '#FF5A79', '#FFC531', '#3DDC97'];
+function mix(a, b, k) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = s => [(s >> 16) & 255, (s >> 8) & 255, s & 255];
+  const A = ch(pa), B = ch(pb);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`;
+}
+function stackColor(level) {
+  const f = (level / 4) % STACK_STOPS.length, i = Math.floor(f);
+  return mix(STACK_STOPS[i], STACK_STOPS[(i + 1) % STACK_STOPS.length], f - i);
+}
+
+const StackUp = {
+  title: 'Stack Up',
+  hint: 'Tap anywhere to drop the block',
+  create(root, api) {
+    root.innerHTML = '<canvas class="cv" role="img" aria-label="Stack Up. Tap, click, or press Space to drop the moving block."></canvas>';
+    const cv = root.querySelector('canvas'), ctx = cv.getContext('2d');
+    let { W, H } = fitCanvas(root, cv, ctx);
+    const BH = 30, PERFECT = 6;
+    const baseW = Math.min(W * .58, 230);
+    const ground = () => H - 70;
+    const stack = [{ x: (W - baseW) / 2, w: baseW, color: stackColor(0) }];
+    let cur = null, debris = [], rings = [], cam = 0, t = 0, floors = 0, perfects = 0, streak = 0;
+    let running = true, over = false, raf = 0, last = performance.now();
+
+    const worldY = level => ground() - (level + 1) * BH;
+    function newBlock() {
+      const top = stack[stack.length - 1], lvl = stack.length;
+      const fromLeft = lvl % 2 === 1;
+      return { x: fromLeft ? -top.w * .3 : W - top.w * .7, w: top.w, dir: fromLeft ? 1 : -1, speed: Math.min(150 + lvl * 10, 430), color: stackColor(lvl) };
+    }
+    cur = newBlock();
+
+    function drop() {
+      if (!running || over || !cur) return;
+      const top = stack[stack.length - 1], lvl = stack.length;
+      let l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), ov = r - l;
+      const wy = worldY(lvl);
+      if (ov <= 0) {
+        over = true;
+        debris.push({ x: cur.x, w: cur.w, wy, vy: 0, rot: 0, vr: cur.dir * 1.6, color: cur.color });
+        cur = null; buzz(80);
+        setTimeout(() => { running = false; api.end(`${floors} ${floors === 1 ? 'floor' : 'floors'} stacked` + (perfects ? ` · ${perfects} perfect` : '')); }, 900);
+        return;
+      }
+      let gain = 1;
+      if (Math.abs(cur.x - top.x) <= PERFECT) {
+        l = top.x; ov = top.w; perfects++; streak++; gain = 3;
+        rings.push({ x: l, w: ov, wy, life: 1 });
+        buzz([15, 30, 15]);
+      } else {
+        streak = 0; buzz(12);
+        if (cur.x < top.x) debris.push({ x: cur.x, w: top.x - cur.x, wy, vy: 0, rot: 0, vr: -1.4, color: cur.color });
+        else debris.push({ x: r, w: cur.x + cur.w - r, wy, vy: 0, rot: 0, vr: 1.4, color: cur.color });
+      }
+      stack.push({ x: l, w: ov, color: cur.color });
+      floors++;
+      api.status(`Floor ${floors}`);
+      const cr = cv.getBoundingClientRect();
+      const sx = cr.left + l + ov / 2, sy = cr.top + wy + cam;
+      api.add(gain, sx, sy);
+      if (gain > 1) api.float(streak > 1 ? `Perfect x${streak}` : 'Perfect', sx, sy - 34);
+      cur = newBlock();
+    }
+    const onDown = e => { e.preventDefault(); drop(); };
+    const onKey = e => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) drop(); } };
+    const onResize = () => { ({ W, H } = fitCanvas(root, cv, ctx)); };
+    cv.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+
+    function step(now) {
+      if (!running) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+      if (cur) {
+        cur.x += cur.dir * cur.speed * dt;
+        const minX = -cur.w * .35, maxX = W - cur.w * .65;
+        if (cur.x > maxX) { cur.x = maxX; cur.dir = -1; }
+        if (cur.x < minX) { cur.x = minX; cur.dir = 1; }
+      }
+      const target = Math.max(0, (stack.length + 2) * BH - (ground() - H * .38));
+      cam += (target - cam) * Math.min(1, dt * 6);
+      for (const d of debris) { d.vy += 1500 * dt; d.wy += d.vy * dt; d.rot += d.vr * dt; }
+      debris = debris.filter(d => d.wy + cam < H + 120);
+      for (const g of rings) g.life -= dt * 1.6;
+      rings = rings.filter(g => g.life > 0);
+      draw();
+      raf = requestAnimationFrame(step);
+    }
+
+    function block(x, y, w, color) {
+      rrect(ctx, x, y, w, BH - 2, 5); ctx.fillStyle = color; ctx.fill();
+      rrect(ctx, x, y, w, 6, 4); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(x + 3, y + BH - 6, Math.max(0, w - 6), 4);
+    }
+    function draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#16206A'); g.addColorStop(1, '#2C42AE');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // height marks every 5 floors
+      ctx.font = "13px 'DM Sans', sans-serif"; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      for (let f = 5; f < stack.length + 12; f += 5) {
+        const y = worldY(f) + cam + BH / 2;
+        if (y < -20 || y > H) continue;
+        ctx.strokeStyle = 'rgba(243,245,255,.12)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(243,245,255,.45)'; ctx.fillText(String(f), 10, y - 9);
+      }
+      // ground
+      const gy = ground() + cam;
+      rrect(ctx, W / 2 - baseW / 2 - 24, gy, baseW + 48, 16, 8); ctx.fillStyle = '#0F1650'; ctx.fill();
+      stack.forEach((s, i) => { const y = worldY(i) + cam; if (y < H + BH && y > -BH) block(s.x, y, s.w, s.color); });
+      for (const r of rings) {
+        const y = r.wy + cam, pad = (1 - r.life) * 18;
+        ctx.globalAlpha = r.life; ctx.lineWidth = 3; ctx.strokeStyle = '#FFC531';
+        rrect(ctx, r.x - pad, y - pad, r.w + pad * 2, BH - 2 + pad * 2, 8); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      for (const d of debris) {
+        ctx.save(); ctx.translate(d.x + d.w / 2, d.wy + cam + BH / 2); ctx.rotate(d.rot);
+        block(-d.w / 2, -BH / 2, d.w, d.color); ctx.restore();
+      }
+      if (cur) block(cur.x, worldY(stack.length) + cam, cur.w, cur.color);
+    }
+
+    api.status('Floor 0');
+    raf = requestAnimationFrame(t0 => { last = t0; step(t0); });
+    return { stop() {
+      running = false; cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
+    } };
+  }
+};
+
+const GAMES = { block: BlockFit, catch: CoinCatch, stack: StackUp };
+renderWallet();
+})();
+</script>
+</body>
+</html>

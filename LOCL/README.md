@@ -2,7 +2,19 @@
 
 Prototypes and design files for LOCL (RCRT).
 
-## 2026-12-08 · New UI prototype (latest)
+## 2026-12-10 · MVP landing and app prototype (latest)
+
+`2026-12-10-mvp-landing/LOCL-mvp-landing-2026-12-10.html` (one file, about 6 MB). `index.html` is the same file, so the folder opens straight into it.
+
+- Open it in Chrome or Safari. Everything is inside the file; it needs the internet only for one font.
+- The menu at the top left jumps to any screen, grouped by flow: landing page, first play, app, install and track, pick and use.
+- App: Home (your games, Arcade, saving for), Food near you (map), Wallet (balance with the unlock track, ready to pick up, saved food, used, earned).
+- Pick and use: not enough yet, then the saved food list; enough, then the receipt, then the code at the counter.
+- The unlock minimum ($2.00, the cheapest item) is a placeholder, not a decided rule.
+
+Demo data only. Earnings figures are examples, not guarantees.
+
+## 2026-12-08 · New UI prototype
 
 `2026-12-08-new-ui/LOCL-new-ui-2026-12-08.html` (one file, about 30 MB)
 

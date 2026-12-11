@@ -93,6 +93,7 @@ Pack points on the graph use the same placeholder maths as before (see Assumptio
 | 65 | FAQ heading missing (blank space above the questions) | Done. Cause: the heading's reveal clipped it to zero height, so the browser never counted it as on screen and it never revealed. It now uses the plain fade and rise |
 | 66 | "No plans. No bidding, ever." on two lines | Done: "No plans." then "No bidding, ever." |
 | 67 | 3D whale from mint to a light sky blue | Done: a hue shift on the same image, so shape and lighting are unchanged. Mint original kept in the design files |
+| 68 | Hero scroll: a step between CHECKED OUT and the Meta stat | Done: "Verified purchasers" / 100% (counts up) / "on every impression." Then "Cheaper than Meta 53.4% on customer acquisition." Source: the staging line "100% verified purchasers. Every impression comes from someone who just checked out with a valid payment method." The 53.4% Meta line is the staging site's own headline. Hero scroll is half a screen longer |
 
 ## Assumptions to confirm
 

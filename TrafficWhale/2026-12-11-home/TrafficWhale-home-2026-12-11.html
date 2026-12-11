@@ -976,8 +976,10 @@
     <span class="t2" aria-hidden="true">checked out</span>
     <span class="cap" aria-hidden="true">Cheaper than <svg class="meta" viewBox="0 0 287.56 191" role="img" aria-label="Meta"><use href="#meta-mark"/></svg>Meta</span>
     <span class="st" aria-hidden="true"><b class="num">53.4</b>%</span>
+    <span class="cap v" aria-hidden="true">Verified purchasers</span>
+    <span class="st v" aria-hidden="true"><b class="nv">100</b>%</span>
   </h1>
-  <p class="sr">53.4% cheaper customer acquisition than Meta ads.</p>
+  <p class="sr">100% verified purchasers on every impression. 53.4% cheaper customer acquisition than Meta ads.</p>
 
   <canvas id="fx" aria-hidden="true"></canvas>
   <canvas id="whale" aria-hidden="true"></canvas>
@@ -1051,6 +1053,7 @@
   <div id="copy">
     <p class="t3" aria-hidden="true">somewhere else.</p>
     <p class="st3" aria-hidden="true">on customer acquisition.</p>
+    <p class="st3 v" aria-hidden="true">on every impression.</p>
     <p class="sub">People who just completed a purchase will see your ad on the thank-you page. Verified shopper clicks only.</p>
     <div class="go"><a class="btn" href="start.html">Start for free <span aria-hidden="true">→</span></a></div>
   </div>
@@ -1359,7 +1362,8 @@
         cv = $('#whale'), ctx = cv.getContext('2d'), cv2 = $('#whale2'), ctx2 = cv2.getContext('2d'), cv3 = $('#whale3'), ctx3 = cv3 && cv3.getContext('2d'), close3 = $('.close'), fx = $('#fx'), fctx = fx.getContext('2d');
   const fades = [...copy.children].filter(el => !el.matches('.st3'));
   const t1o = $('#type .t1'), t3el = $('#copy .t3'), statEl = $('#type .st'), num = $('#type .num'), st3 = $('#copy .st3'), capEl = $('#type .cap');
-  let statY = 1.22, numTxt = '';
+  const capV = $('#type .cap.v'), stV = $('#type .st.v'), nV = $('#type .nv'), st3V = $('#copy .st3.v');
+  let statY = 1.22, numTxt = '', nvTxt = '';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // ?v=1..4 picks a sample. ?at=0..1 pins one moment of the hero scroll, &swim=0..1 pins the whale, &back turns it around (for stills).
   const qs = new URLSearchParams(location.search), pin = qs.get('at'), pinSwim = qs.get('swim'), pinBack = qs.get('back') !== null;
@@ -1376,7 +1380,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = t => t * t * (3 - 2 * t);
-  const SCROLL = 6.45;              // length of the pinned hero, in screen heights (the last one is the next panel rising over it)
+  const SCROLL = 6.93;              // length of the pinned hero, in screen heights (the last one is the next panel rising over it)
   const BG_AR = 2752 / 1536;       // the sea photo
   const LEDGE = .172;              // where things stand on the photo's ledge, from the bottom
   const DEG = 180 / Math.PI;
@@ -1485,6 +1489,9 @@
     statEl.style.fontSize = t2.style.fontSize; statEl.style.top = t2.offsetTop + 'px';
     capEl.style.top = t1o.offsetTop + 'px';
     st3.style.top = t3el.offsetTop + 'px';
+    nV.textContent = '100'; nvTxt = '';
+    stV.style.fontSize = t2.style.fontSize; stV.style.top = t2.offsetTop + 'px';
+    capV.style.top = t1o.offsetTop + 'px'; st3V.style.top = t3el.offsetTop + 'px';
 
     // the device: sized from its screen. On wide screens its screen top sits halfway down CHECKED OUT,
     // standing a little in front of the ledge (or held up, for the hand photos)
@@ -1583,7 +1590,7 @@
   /* camera: one zoom drives every layer, so the store stays locked to its slot.
      The story: the tablet with the headline; a shopper's cursor presses the ad; the ad opens into the store;
      then an estimate of what one credit pack could bring fills the screen. Times are in screen heights of scroll. */
-  const T = { stat: [.08, .42], tag: [.56, .16], push: [.6, .45], glide: [.66, .36], press: [1.06, .12], expand: [1.26, 1.06], full: [2.36, .5], est: [2.9, .45], count: [3.0, .45], grow: [3.15, .65], packs: [3.9, 1.45] };
+  const T = { ver: [.08, .42], stat: [.56, .42], tag: [1.04, .16], push: [1.08, .45], glide: [1.14, .36], press: [1.54, .12], expand: [1.74, 1.06], full: [2.84, .5], est: [3.38, .45], count: [3.48, .45], grow: [3.63, .65], packs: [4.38, 1.45] };
   const ph = (s, k) => clamp((s - T[k][0] * H) / (T[k][1] * H));
   let intro = 1;
   function layout(s) {
@@ -1631,7 +1638,16 @@
     t1.style.transform = 'translateY(' + ((1 - q1) * 112) + '%)';
     const q2 = 1 - Math.pow(1 - clamp(r * 1.9 - .18), 3);
     // first scroll: CHECKED OUT steps aside for the stat, and the number counts up
-    const sq = ph(s, 'stat'), out = still ? 0 : smooth(clamp(sq / .55)), si = still ? 0 : smooth(clamp((sq - .2) / .6));
+    // CHECKED OUT steps aside for 100% verified purchasers, which then steps aside for the Meta stat
+    const vq = ph(s, 'ver'), out = still ? 0 : smooth(clamp(vq / .55));
+    const sq = ph(s, 'stat'), vout = still ? 0 : smooth(clamp(sq / .55)), si = still ? 0 : smooth(clamp((sq - .2) / .6));
+    const vi = still ? 0 : smooth(clamp((vq - .2) / .6)), vc = still ? 0 : smooth(clamp((vq - .1) / .6)), v3 = still ? 0 : smooth(clamp((vq - .4) / .5));
+    const vk = 1 - vout, vup = vout * 40 * u;
+    stV.style.opacity = (vi * vk * xf).toFixed(3); stV.style.transform = 'translateY(' + ((1 - vi) * 80 * u - vup).toFixed(1) + 'px) scaleY(' + statY + ')';
+    capV.style.opacity = (vc * vk * xf).toFixed(3); capV.style.transform = 'translateY(' + ((1 - vc) * 40 * u - vup).toFixed(1) + 'px)';
+    st3V.style.opacity = (v3 * vk * xf).toFixed(3); st3V.style.transform = 'translateY(' + ((1 - v3) * 18 - vup).toFixed(1) + 'px)';
+    const vt = String(Math.round(100 * (1 - Math.pow(1 - clamp((vq - .2) / .8), 3))));
+    if (vt !== nvTxt) { nV.textContent = vt; nvTxt = vt; }
     t2.style.opacity = clamp(q2 * 1.4) * xf * (1 - out);
     t1o.style.opacity = xf * (1 - out); t1o.style.transform = out ? 'translateY(' + (-out * 40 * u).toFixed(1) + 'px)' : '';
     t2.style.transform = 'translateY(' + ((1 - q2) * 70 * u) + 'px) scaleY(' + statY + ')';

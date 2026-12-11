@@ -1811,6 +1811,10 @@ body.inapp .scrnav{left:24px}
 .pt.un .lk{width:40px;padding:0;justify-content:center}
 .coi.earn .a{color:var(--o)}
 
+/* slider arrows: same chevron, next one turned the other way */
+.lp-foot .ctl .nav[data-sl="1"] svg{transform:rotate(-90deg)}
+@media (max-width:760px){.lp-foot .ctl .nav[data-sl="1"] svg{transform:rotate(180deg)}}
+
 </style>
 </head>
 <body>
@@ -2820,7 +2824,7 @@ function renderSite() {
     <button class="btn play" data-play="${id}">${I('play')}<span>Play ${SL.name[id]}</span></button></div>
   <div class="ctl"><button class="nav" type="button" data-sl="-1" aria-label="Previous game">${I('back')}</button>
     <div class="lp-dots">${SL.ids.map((g, k) => `<button type="button" data-dot="${k}" aria-label="${SL.name[g]}"${k === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
-    <button class="nav" type="button" data-sl="1" aria-label="Next game">${I('arr')}</button></div>
+    <button class="nav" type="button" data-sl="1" aria-label="Next game">${I('back')}</button></div>
 </section>
 <section class="lstrip" aria-label="Restaurants"><div class="ltrack"><div class="lset">${logos}</div><div class="lset" aria-hidden="true">${logos}</div></div></section>`;
   $$('[data-lpbig]', el).forEach(b => { if (b.dataset.lpbig === 'tacodash' && window.__RAC) { b.classList.add('rac'); b.innerHTML = '<img class="bs" src="' + (!RM && window.__RACM ? window.__RACM : window.__RAC) + '" alt="" draggable="false">'; } else if (PTN(b.dataset.lpbig).big) { b.classList.add('pbig'); b.innerHTML = '<img class="bs" src="' + PTN(b.dataset.lpbig).big + '" alt="" draggable="false">'; } else { const k = SL.big[b.dataset.lpbig]; b.classList.add('k-' + b.dataset.lpbig); b.append(k.startsWith('x:') ? cloneCv(ownSpr(k.slice(2)), 'bs') : sprCanvas(k, 'bs')); } });

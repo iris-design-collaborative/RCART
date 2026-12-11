@@ -94,6 +94,7 @@ Pack points on the graph use the same placeholder maths as before (see Assumptio
 | 66 | "No plans. No bidding, ever." on two lines | Done: "No plans." then "No bidding, ever." |
 | 67 | 3D whale from mint to a light sky blue | Done: a hue shift on the same image, so shape and lighting are unchanged. Mint original kept in the design files |
 | 68 | Hero scroll: a step between CHECKED OUT and the Meta stat | Done: "Verified purchasers" / 100% (counts up) / "on every impression." Then "Cheaper than Meta 53.4% on customer acquisition." Source: the staging line "100% verified purchasers. Every impression comes from someone who just checked out with a valid payment method." The 53.4% Meta line is the staging site's own headline. Hero scroll is half a screen longer |
+| 69 | Sticker lands with 100%, cursor comes in with 53.4%, 100% holds longer | Done: the MY STORE sticker lands as 100% appears, 100% holds about half a screen of scroll, then 53.4% comes in with the cursor, which taps the ad |
 
 ## Assumptions to confirm
 

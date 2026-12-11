@@ -1590,7 +1590,7 @@
   /* camera: one zoom drives every layer, so the store stays locked to its slot.
      The story: the tablet with the headline; a shopper's cursor presses the ad; the ad opens into the store;
      then an estimate of what one credit pack could bring fills the screen. Times are in screen heights of scroll. */
-  const T = { ver: [.08, .42], stat: [.56, .42], tag: [1.04, .16], push: [1.08, .45], glide: [1.14, .36], press: [1.54, .12], expand: [1.74, 1.06], full: [2.84, .5], est: [3.38, .45], count: [3.48, .45], grow: [3.63, .65], packs: [4.38, 1.45] };
+  const T = { ver: [.08, .42], tag: [.3, .16], stat: [1.0, .42], push: [1.04, .45], glide: [1.1, .4], press: [1.54, .12], expand: [1.74, 1.06], full: [2.84, .5], est: [3.38, .45], count: [3.48, .45], grow: [3.63, .65], packs: [4.38, 1.45] };
   const ph = (s, k) => clamp((s - T[k][0] * H) / (T[k][1] * H));
   let intro = 1;
   function layout(s) {
